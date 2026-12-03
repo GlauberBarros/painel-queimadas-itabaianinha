@@ -102,6 +102,16 @@ td.n, th.n { text-align: right; }
 .help .num { font-family: var(--display); font-size: 1.6rem; font-weight: 700; color: var(--accent); user-select: all; }
 footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
 .map { min-height: 300px; }
+.span { grid-column: 1 / -1; }
+.nav { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: -12px; }
+.nav a { font: 600 .95rem var(--display); letter-spacing: .03em; color: var(--accent); text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 12px; }
+.nav a:hover { border-color: var(--accent); }
+.sechead { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.sechead > div:first-child { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 22rem; }
+.analise { max-width: 75ch; }
+td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); font-weight: 600; } td.ok { color: var(--ok); font-weight: 600; }
+.method { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.method b { color: var(--ink); }
 </style>
 
 <div class="wrap">
@@ -117,6 +127,10 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     </div>
   </header>
 
+  <nav class="nav" aria-label="Seções do painel">
+    <a href="#horario">Hora a hora</a><a href="#focos">Focos de calor</a><a href="#ar">Qualidade do ar</a><a href="#seca">Seca</a><a href="#agro">Agrometeorologia</a><a href="#inmet">Previsão do INMET</a>
+  </nav>
+
   <div class="risk" id="risk" data-n="4">
     <div class="lvl" id="riskLvl">—</div>
     <p id="riskTxt">—</p>
@@ -131,12 +145,12 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     <div><span class="eyebrow">Com risco alto ou crítico</span><p>Não queime lixo, folhas ou restos de roçado. Uma fagulha pode virar incêndio em minutos.</p></div>
   </div>
 
-  <section>
+  <section id="avisos-sec">
     <h2>Avisos meteorológicos do INMET</h2>
     <div class="card alert" id="avisos"></div>
   </section>
 
-  <section>
+  <section id="horario">
     <h2>Hora a hora</h2>
     <div class="grid">
       <div class="card"><h3>Risco de fogo (índice de Angström)</h3><p class="muted">Quanto mais baixo, maior o risco. Abaixo de 2,0: crítico; 2,0 a 2,5: alto; 2,5 a 4,0: moderado; acima de 4,0: baixo.</p><div class="chart" id="cRisco"></div></div>
@@ -148,7 +162,7 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     </div>
   </section>
 
-  <section>
+  <section id="focos">
     <h2>Focos de calor detectados por satélite</h2>
     <p class="muted" id="focosResumo">—</p>
     <div class="card">
@@ -159,20 +173,72 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     <div class="card"><div class="tablewrap scroll"><table id="tFocos"><thead><tr><th>Data e hora</th><th>Município</th><th>UF</th><th class="n">Distância</th><th>Satélite</th></tr></thead><tbody></tbody></table></div></div>
   </section>
 
-  <section>
+  <section id="ar">
+    <h2>Qualidade do ar</h2>
+    <p class="muted analise">Índice de Qualidade do Ar (IQAr) no padrão brasileiro (Resolução CONAMA 506/2024 e orientação técnica do MMA), calculado com material particulado fino (MP2,5) e inalável (MP10), dióxido de nitrogênio (NO₂) e dióxido de enxofre (SO₂) estimados pelo modelo CAMS, do programa Copernicus, para o ponto de Itabaianinha. O município não tem estação de monitoramento: são estimativas de modelo, não medições.</p>
+    <div class="risk" id="arRisk" data-n="1">
+      <div class="lvl" id="arLvl">—</div>
+      <p id="arTxt">—</p>
+      <p class="muted" id="arSaude">—</p>
+    </div>
+    <div class="tiles" id="arTiles"></div>
+    <div class="card"><h3>Análise</h3><p class="analise" id="arAnalise">—</p></div>
+    <div class="grid">
+      <div class="card span"><h3>IQAr hora a hora: últimas 48 h e próximas 48 h</h3><p class="muted">O índice de cada hora é o do poluente mais alto. Boa até 40 · moderada 41–80 · ruim 81–120 · muito ruim 121–200 · péssima acima de 200. O tracejado vertical marca a hora atual.</p><div class="chart" id="cIqar"></div></div>
+      <div class="card"><h3>Material particulado (µg/m³, média de 24 h)</h3><p class="muted">Partículas finas (MP2,5) e inaláveis (MP10), como a fumaça de queimadas e a poeira. Linhas tracejadas: limite da faixa boa de cada uma.</p><div class="legend"><span><i class="sw" style="background:var(--s2)"></i>MP2,5</span><span><i class="sw" style="background:var(--s3)"></i>MP10</span></div><div class="chart" id="cMp"></div></div>
+      <div class="card"><h3>NO₂ e SO₂ em relação ao limite da faixa boa (%)</h3><p class="muted">100% é o limite da faixa boa: 200 µg/m³ para o NO₂ (média de 1 h) e 40 µg/m³ para o SO₂ (média de 24 h). Passe o cursor para ver as concentrações.</p><div class="legend"><span><i class="sw" style="background:var(--s4)"></i>NO₂ (1 h)</span><span><i class="sw" style="background:var(--s1)"></i>SO₂ (24 h)</span></div><div class="chart" id="cGases"></div></div>
+      <div class="card span"><h3>Poluentes nesta hora</h3><p class="muted">Concentração na média exigida pela norma, limite da faixa boa (padrão final da CONAMA 506/2024, igual ao valor-guia da OMS) e índice de cada poluente.</p>
+        <div class="tablewrap"><table id="tAr"><thead><tr><th>Poluente</th><th>Média</th><th class="n">Concentração (µg/m³)</th><th class="n">Limite da faixa boa</th><th class="n">% do limite</th><th class="n">Índice</th><th>Qualidade</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section id="seca">
     <h2>Seca e chuva recente</h2>
-    <div class="tiles" id="seca"></div>
+    <div class="tiles" id="secaTiles"></div>
     <div class="card"><h3>Chuva diária nos últimos 60 dias (mm)</h3><p class="muted">Estimativa diária para o ponto de Itabaianinha; o último dia ainda está incompleto.</p><div class="chart" id="cChuva60"></div></div>
   </section>
 
-  <section>
+  <section id="agro">
+    <div class="sechead">
+      <div><h2>Agrometeorologia</h2><p class="muted" id="agSub">—</p></div>
+      <div class="toggle" id="agToggle" role="group" aria-label="Base do balanço hídrico">
+        <button type="button" data-b="citros" aria-pressed="true">Citros (ETc)</button>
+        <button type="button" data-b="referencia" aria-pressed="false">Referência (ET0)</button>
+      </div>
+    </div>
+    <div class="risk" id="agRisk" data-n="1">
+      <div class="lvl" id="agLvl">—</div>
+      <p id="agTxt">—</p>
+      <p class="muted" id="agDica">—</p>
+    </div>
+    <div class="tiles" id="agTiles"></div>
+    <div class="tiles" id="agTiles2"></div>
+    <div class="grid">
+      <div class="card span"><h3>Balanço hídrico semanal</h3><p class="muted">Excedente (água que drenou além do que o solo retém) para cima e deficiência (demanda da planta não atendida) para baixo, por semana de segunda a domingo. Barras claras: semana incompleta ou com dias de previsão.</p><div class="legend"><span><i class="sw" style="background:var(--s3);height:10px;width:10px"></i>Excedente</span><span><i class="sw" style="background:var(--crit);height:10px;width:10px"></i>Deficiência</span></div><div class="chart" id="cAgSem"></div></div>
+      <div class="card span"><h3>Balanço hídrico mensal comparado à normal 1991–2020</h3><p class="muted">Barras: excedente e deficiência de cada mês. Traços escuros: valores normais do mesmo mês. O mês corrente vai até o último dia observado.</p><div class="legend"><span><i class="sw" style="background:var(--s3);height:10px;width:10px"></i>Excedente</span><span><i class="sw" style="background:var(--crit);height:10px;width:10px"></i>Deficiência</span><span><i class="sw" style="background:var(--ink)"></i>Normal 1991–2020</span></div><div class="chart" id="cAgMes"></div>
+        <div class="tablewrap"><table id="tAgMes"><thead><tr><th>Mês</th><th class="n">Chuva mm</th><th class="n">Normal</th><th class="n">ETP mm</th><th class="n">ETR mm</th><th class="n">Deficiência mm</th><th class="n">Normal</th><th class="n">Excedente mm</th><th class="n">Normal</th><th class="n">Água no solo no fim, mm</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h3>Água disponível no solo</h3><p class="muted">Armazenamento do balanço hídrico em % da capacidade de água disponível (CAD), nos últimos 12 meses e na previsão. Faixa vermelha: abaixo da água facilmente disponível.</p><div class="legend"><span><i class="sw" style="background:var(--s3)"></i>Balanço hídrico</span><span><i class="sw" style="background:var(--chart-axis)"></i>Normal do mês</span></div><div class="chart" id="cAgArm"></div></div>
+      <div class="card"><h3>Umidade do solo estimada por satélite e modelo</h3><p class="muted">Umidade em % da saturação, do NASA POWER (modelo MERRA-2), na superfície e na zona das raízes, comparada à normal 1991–2020.</p><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Zona das raízes (0–100 cm)</span><span><i class="sw" style="background:var(--s2)"></i>Superfície (0–5 cm)</span><span><i class="sw" style="background:var(--chart-axis)"></i>Normal</span></div><div class="chart" id="cAgSolo"></div></div>
+      <div class="card span"><h3>Chuva e evapotranspiração por dia</h3><p class="muted">Últimos 30 dias e previsão. Quando as linhas ficam acima das barras, a planta consome mais água do que a chuva repõe.</p><div class="legend"><span><i class="sw" style="background:var(--s3);height:10px;width:10px"></i>Chuva</span><span><i class="sw" style="background:var(--s2)"></i>ET0 (referência)</span><span><i class="sw" style="background:var(--s1)"></i>ETc citros</span></div><div class="chart" id="cAgEt"></div></div>
+      <div class="card span"><h3>Janela de pulverização, próximas 48 horas</h3><p class="muted">Hora favorável (verde) quando o vento a 2 m fica entre 3 e 10 km/h, a temperatura abaixo de 30 °C, a umidade em 55% ou mais e não há chuva. Passe o cursor para ver o motivo de cada hora.</p><div class="chart" id="cAgPulv" style="min-height:90px"></div></div>
+    </div>
+    <div class="card method">
+      <h3>Como o módulo é calculado</h3>
+      <p><b>Balanço hídrico climatológico</b>: método de Thornthwaite &amp; Mather (1955) em passo diário, com capacidade de água disponível (CAD) de 100 mm, começando com o solo cheio em 1º de julho do ano anterior, no fim da estação chuvosa. Na base <b>citros</b>, a demanda é a ETc = Kc × ET0, com Kc de 0,65 (FAO-56, pomar sem cobertura do solo); na base <b>referência</b>, é a própria ET0. ETR é a evapotranspiração real, a deficiência é ETP − ETR e o excedente é a água acima da CAD. A <b>água facilmente disponível</b> vai até 50% da CAD (fator p dos citros na FAO-56).</p>
+      <p><b>Dados</b>: NASA POWER (comunidade agroclimatológica; chuva IMERG/MERRA-2, radiação CERES, temperatura, umidade, vento e umidade do solo MERRA-2), resolução de cerca de 50 km. A <b>ET0</b> é calculada por Penman-Monteith FAO-56. O POWER publica com alguns dias de atraso; os dias mais recentes e os 7 dias de previsão vêm do Open-Meteo (ou do MET Norway, com ET0 por Hargreaves-Samani). A <b>normal 1991–2020</b> aplica o mesmo balanço aos 30 anos do NASA POWER. A chuva desta seção pode diferir da seção "Seca e chuva recente", que usa o Open-Meteo.</p>
+      <p><b>Outros indicadores</b>: DPV é o déficit de pressão de vapor médio do dia; graus-dia somam a temperatura média acima de 13 °C, a temperatura-base dos citros; a janela de pulverização usa a previsão hora a hora do topo do painel (vento a 10 m × 0,748 para estimar o vento a 2 m). Os dados agrometeorológicos são atualizados uma vez por dia, às 6h.</p>
+    </div>
+  </section>
+
+  <section id="inmet">
     <h2>Previsão oficial do INMET</h2>
     <div class="card"><div class="tablewrap"><table id="tInmet"><thead><tr><th>Dia</th><th>Período</th><th>Tempo</th><th class="n">Mín. °C</th><th class="n">Máx. °C</th><th class="n">UR mín. %</th><th class="n">UR máx. %</th><th>Vento</th></tr></thead><tbody></tbody></table></div></div>
   </section>
 
   <footer>
     <p><b>Índice de Angström</b> = umidade relativa ÷ 20 + (27 − temperatura) ÷ 10, calculado hora a hora. É um índice simples de risco de incêndio florestal: valores baixos indicam ar quente e seco. O nível de risco do topo usa a pior hora do período escolhido.</p>
-    <p>Fontes: previsão hora a hora do <span id="fonteH">Open-Meteo</span>; previsão por período e avisos do INMET; focos de calor do INPE (Programa Queimadas); limites municipais do IBGE. Página atualizada automaticamente a cada 3 horas. <a href="relatorio.pdf">Baixar o boletim em PDF</a>.</p>
+    <p><b>IQAr</b>: cada poluente é comparado na média que a CONAMA 506/2024 exige (MP2,5, MP10 e SO₂ em 24 h; NO₂ em 1 h) e recebe um índice pela interpolação entre os limites de cada faixa; o IQAr da hora é o maior desses índices. A faixa boa corresponde aos padrões finais da resolução, iguais aos valores-guia da OMS. As mensagens de saúde são as da orientação técnica do MMA.</p>
+    <p>Fontes: previsão hora a hora do <span id="fonteH">Open-Meteo</span>; previsão por período e avisos do INMET; focos de calor do INPE (Programa Queimadas); limites municipais do IBGE; qualidade do ar do modelo CAMS (Copernicus) via Open-Meteo; dados agrometeorológicos do NASA POWER e do Open-Meteo. Página atualizada automaticamente a cada 3 horas. <a href="relatorio.pdf">Baixar o boletim em PDF</a>.</p>
   </footer>
 </div>
 
@@ -230,7 +296,7 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
   // Gráfico por hora: series [{key,name,color,fmt,type,right}]
   function hourly(id, opts) {
     const box = el(id); box.replaceChildren();
-    const data = H.slice(0, janela);
+    const data = opts.data || H.slice(0, janela);
     const W = Math.max(280, box.clientWidth), Ht = 200, mt = 10, mb = 24;
     const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Ht}`);
     const main = opts.series.filter((s) => !s.right);
@@ -274,6 +340,11 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
       svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(r.y)).attr('y2', y(r.y)).attr('stroke', css(r.color || '--chart-axis')).attr('stroke-dasharray', '4 3');
       svg.append('text').attr('x', W - mr - 4).attr('y', y(r.y) - 4).attr('text-anchor', 'end').text(r.label);
     });
+    if (opts.now) {
+      const xn = x(opts.now);
+      svg.append('line').attr('x1', xn).attr('x2', xn).attr('y1', mt).attr('y2', Ht - mb).attr('stroke', css('--ink')).attr('stroke-opacity', .45).attr('stroke-dasharray', '2 3');
+      svg.append('text').attr('x', xn + 4).attr('y', mt + 10).text('agora');
+    }
     const tp = tip(box), rule = svg.append('line').attr('y1', mt).attr('y2', Ht - mb).attr('stroke', css('--chart-axis')).attr('visibility', 'hidden');
     const bis = d3.bisector((p) => p.t).center;
     svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - mr - ml).attr('height', Ht - mb - mt).attr('fill', 'transparent')
@@ -365,7 +436,7 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     const c = D.chuva.slice(0, -1), u = c.slice(-30);
     let dias = 0; for (let i = c.length - 1; i >= 0 && (c[i].chuva_mm || 0) < 1; i--) dias++;
     const ch = d3.sum(u, (r) => r.chuva_mm || 0), et = d3.sum(u, (r) => r.et0_mm || 0), bal = ch - et;
-    el('seca').replaceChildren(
+    el('secaTiles').replaceChildren(
       tile('Dias seguidos sem chuva', f0(dias), 'dias', 'menos de 1 mm por dia, até ontem'),
       tile('Chuva em 30 dias', f1(ch), 'mm', 'soma diária, até ontem'),
       tile('Evapotranspiração em 30 dias', f0(et), 'mm', 'água perdida para o ar'),
@@ -439,16 +510,384 @@ footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: c
     svg.append('text').attr('x', 12).attr('y', Ht - 22).text(kmBar + ' km');
   }
 
-  function tudo() {
-    desenharResumo(); desenharHorario(); desenharAvisos(); desenharTabelas(); desenharSeca(); desenharMapa();
+  // ---------- Qualidade do ar: IQAr (CONAMA 506/2024, orientação técnica do MMA) ----------
+  const AR_LIM = { mp25: [15, 50, 75, 125, 300], mp10: [45, 100, 150, 250, 600], no2: [200, 240, 320, 1130, 3750], so2: [40, 50, 125, 800, 2620] };
+  const AR_FX = [[0, 40], [41, 80], [81, 120], [121, 200], [201, 400]];
+  const AR_CAT = ['Boa', 'Moderada', 'Ruim', 'Muito ruim', 'Péssima'];
+  const AR_LVL = ['Ar bom', 'Ar moderado', 'Ar ruim', 'Ar muito ruim', 'Ar péssimo'];
+  const AR_NOME = { mp25: 'MP2,5', mp10: 'MP10', no2: 'NO₂', so2: 'SO₂' };
+  const AR_HORAS = { mp25: 24, mp10: 24, no2: 1, so2: 24 };
+  const AR_SAUDE = [
+    'Efeitos à saúde: nenhum esperado.',
+    'Efeitos à saúde: pessoas de grupos sensíveis (crianças, idosos e pessoas com doenças respiratórias e cardíacas) podem ter sintomas como tosse seca e cansaço. A população em geral não é afetada.',
+    'Efeitos à saúde: toda a população pode ter sintomas como tosse seca, cansaço e ardor nos olhos, nariz e garganta. Pessoas de grupos sensíveis podem ter efeitos mais sérios.',
+    'Efeitos à saúde: toda a população pode ter agravamento dos sintomas, com falta de ar e respiração ofegante. Efeitos ainda mais graves em grupos sensíveis.',
+    'Efeitos à saúde: toda a população corre sérios riscos de doenças respiratórias e cardiovasculares. Aumento de mortes prematuras em grupos sensíveis.',
+  ];
+  const arNivel = (i) => (i <= 40 ? 1 : i <= 80 ? 2 : i <= 120 ? 3 : i <= 200 ? 4 : 5);
+  const arCls = (i) => (i == null ? '' : i > 80 ? 'bad' : i > 40 ? 'warn' : '');
+  const arIndice = (k, c) => {
+    if (c == null) return null;
+    c = Math.round(c);
+    const L = AR_LIM[k], p = L.findIndex((v) => c <= v);
+    if (p < 0) return 400;
+    const ci = p ? L[p - 1] + 1 : 0, [ii, i2] = AR_FX[p];
+    return Math.round(ii + ((i2 - ii) / (L[p] - ci)) * (Math.max(c, ci) - ci));
+  };
+  const AR = (() => {
+    const rows = (D.ar || []).map((r) => ({ ...r, t: parse(r.hora) })), out = [];
+    rows.forEach((r, i) => {
+      if (i < 23) return;
+      const o = { t: r.t, periodo: r.periodo };
+      let top = null;
+      for (const k of Object.keys(AR_LIM)) {
+        let m = null;
+        if (i + 1 >= AR_HORAS[k]) { const v = rows.slice(i + 1 - AR_HORAS[k], i + 1).map((q) => q[k + '_ugm3']); if (!v.some((x) => x == null)) m = d3.mean(v); }
+        o[k] = m == null ? null : Math.round(m * 10) / 10;
+        o['i_' + k] = arIndice(k, m);
+        o['pct_' + k] = m == null ? null : Math.round((m / AR_LIM[k][0]) * 1000) / 10;
+        if (o['i_' + k] != null && (top == null || o['i_' + k] > o['i_' + top])) top = k;
+      }
+      if (top == null) return;
+      o.iqar = o['i_' + top]; o.poluente = AR_NOME[top]; o.nivel = arNivel(o.iqar); o.categoria = AR_CAT[o.nivel - 1];
+      out.push(o);
+    });
+    return out;
+  })();
+
+  function desenharAr() {
+    if (!AR.length) {
+      el('arRisk').dataset.n = 2; el('arLvl').textContent = 'Sem dados';
+      el('arTxt').textContent = 'A estimativa de qualidade do ar não está disponível nesta atualização.'; el('arSaude').textContent = '';
+      ['arTiles', 'cIqar', 'cMp', 'cGases'].forEach((i) => el(i).replaceChildren()); el('arAnalise').textContent = '—'; return;
+    }
+    const prev = AR.filter((r) => r.periodo === 'previsao'), pas = AR.filter((r) => r.periodo === 'passado');
+    const agora = prev[0] || AR[AR.length - 1];
+    const pior = (rs) => (rs.length ? rs.reduce((a, b) => (b.iqar > a.iqar ? b : a)) : null);
+    const p24 = pior(prev.slice(0, 24)), p48 = pior(prev.slice(0, 48)), u48 = pior(pas.slice(-48));
+    el('arRisk').dataset.n = [1, 2, 3, 4, 4][agora.nivel - 1];
+    el('arLvl').textContent = AR_LVL[agora.nivel - 1];
+    el('arTxt').textContent = `IQAr ${f0(agora.iqar)} agora (${fHora(agora.t)}): qualidade ${agora.categoria.toLowerCase()}, e o poluente com o índice mais alto é o ${agora.poluente}.` + (agora.nivel === 1 ? ' Todos os poluentes estão dentro dos padrões finais da CONAMA 506/2024.' : '');
+    el('arSaude').textContent = AR_SAUDE[agora.nivel - 1];
+    const tl = (k, r, comHora) => tile(k, r ? f0(r.iqar) : '—', '', r ? `${r.categoria} · ${r.poluente}${comHora ? ' · ' + fHora(r.t) : ''}` : 'sem dados', r ? arCls(r.iqar) : '');
+    el('arTiles').replaceChildren(tl('IQAr agora', agora), tl('Pior IQAr nas próximas 24 h', p24, true), tl('Pior IQAr nas próximas 48 h', p48, true), tl('Pior IQAr nas últimas 48 h', u48, true));
+
+    // Análise em texto
+    const fut = prev.slice(0, 24), ult = pas.slice(-24), frases = [];
+    if (prev.length) {
+      const ext = d3.extent(prev.slice(0, 48), (r) => r.iqar);
+      const dif = fut.length && ult.length ? d3.mean(fut, (r) => r.iqar) - d3.mean(ult, (r) => r.iqar) : 0;
+      const tend = dif > 5 ? 'de piora' : dif < -5 ? 'de melhora' : 'de estabilidade';
+      frases.push(`Nas próximas 48 horas o IQAr deve ficar entre ${f0(ext[0])} e ${f0(ext[1])} (${AR_CAT[arNivel(ext[1]) - 1].toLowerCase()} no pior momento), com tendência ${tend} em relação às últimas 24 horas.`);
+    }
+    if (agora.mp25 != null) frases.push(`O MP2,5, que mais pesa no índice e é o principal componente da fumaça de queimadas, está em ${f1(agora.mp25)} µg/m³ na média de 24 h, ${f0(agora.pct_mp25)}% do limite da faixa boa (15 µg/m³); o MP10 está em ${nn(agora.mp10, f1)} µg/m³ (${nn(agora.pct_mp10, f0)}% de 45 µg/m³).`);
+    if (agora.pct_no2 != null && agora.pct_so2 != null) frases.push(agora.pct_no2 < 25 && agora.pct_so2 < 25
+      ? `NO₂ e SO₂ estão muito abaixo dos limites (${f0(agora.pct_no2)}% e ${f0(agora.pct_so2)}%), como se espera numa área sem grandes indústrias nem tráfego intenso.`
+      : `NO₂ está em ${f0(agora.pct_no2)}% e SO₂ em ${f0(agora.pct_so2)}% do limite da faixa boa.`);
+    if (D.focos.length) frases.push(`Há ${D.focos.length} focos de calor detectados num raio de 50 km nas últimas 72 horas. O modelo, com resolução de cerca de 45 km, pode não captar a fumaça de um incêndio próximo: onde houver fumaça visível, o ar pode estar pior que a estimativa.`);
+    el('arAnalise').textContent = frases.join(' ');
+
+    hourly('cIqar', { data: AR, now: agora.t, series: [{ key: 'iqar', name: 'IQAr', color: '--s1', fmt: f0 }], y: [0, 60],
+      bands: [[-10, 40, '--ok'], [40, 80, '--warn'], [80, 200, '--high'], [200, 1000, '--crit']], refs: [{ y: 40, label: 'boa ≤ 40' }, { y: 80, label: 'moderada ≤ 80' }],
+      extra: (p) => ['Qualidade ' + p.categoria.toLowerCase() + ' · ' + p.poluente, p.periodo === 'passado' ? 'estimativa passada' : 'previsão'] });
+    hourly('cMp', { data: AR, now: agora.t, y: [0, 50],
+      series: [{ key: 'mp25', name: 'MP2,5', color: '--s2', fmt: (v) => f1(v) + ' µg/m³' }, { key: 'mp10', name: 'MP10', color: '--s3', fmt: (v) => f1(v) + ' µg/m³' }],
+      refs: [{ y: 15, label: 'MP2,5 boa ≤ 15', color: '--s2' }, { y: 45, label: 'MP10 boa ≤ 45', color: '--s3' }] });
+    hourly('cGases', { data: AR, now: agora.t, y: [0, 100], fmtAxis: (v) => f0(v) + '%',
+      series: [{ key: 'pct_no2', name: 'NO₂ (1 h)', color: '--s4', fmt: (v) => f1(v) + '%' }, { key: 'pct_so2', name: 'SO₂ (24 h)', color: '--s1', fmt: (v) => f1(v) + '%' }],
+      refs: [{ y: 100, label: 'limite da faixa boa' }],
+      extra: (p) => ['NO₂ ' + nn(p.no2, f1) + ' µg/m³ · SO₂ ' + nn(p.so2, f1) + ' µg/m³'] });
+
+    const tb = el('tAr').querySelector('tbody'); tb.replaceChildren();
+    [['mp25', '24 h'], ['mp10', '24 h'], ['no2', '1 h'], ['so2', '24 h']].forEach(([k, media]) => {
+      const tr = document.createElement('tr'), i = agora['i_' + k];
+      const cat = i == null ? '—' : AR_CAT[arNivel(i) - 1];
+      [[AR_NOME[k]], [media], [nn(agora[k], f1), 'n'], [f0(AR_LIM[k][0]), 'n'], [nn(agora['pct_' + k], f0) + (agora['pct_' + k] == null ? '' : '%'), 'n'], [nn(i, f0), 'n'], [cat, i == null ? '' : (arCls(i) || 'ok')]]
+        .forEach(([v, c]) => { const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); });
+      tb.append(tr);
+    });
   }
-  document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+
+  // ---------- Agrometeorologia ----------
+  const AG = { CAD: 100, AFD: 50, CONF: 70, KC: 0.65, BGD: 13 };
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const dayT = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z');
+  const fDiaAno = d3.utcFormat('%d/%m/%Y');
+  const nomeMes = (s) => MESES[Number(s.slice(5, 7)) - 1] + '/' + s.slice(2, 4);
+  const fMesPt = (d) => MESES[d.getUTCMonth()] + '/' + String(d.getUTCFullYear()).slice(2);
+  const AGD = (D.agro || []).filter((r) => r.dia).sort((a, b) => (a.dia < b.dia ? -1 : 1));
+  const NORM = D.agro_normal || [];
+  let agBase = 'citros';
+
+  const BHC = (() => {
+    const out = [], dias = AGD.filter((r) => r.chuva_mm != null && r.et0_mm != null);
+    for (const [base, kc] of [['citros', AG.KC], ['referencia', 1]]) {
+      let arm = AG.CAD, nac = 0;
+      for (const r of dias) {
+        const p = Number(r.chuva_mm), etp = Number(r.et0_mm) * kc, d = p - etp, ant = arm;
+        if (d < 0) { nac += d; arm = AG.CAD * Math.exp(nac / AG.CAD); } else { arm = Math.min(AG.CAD, arm + d); nac = AG.CAD * Math.log(arm / AG.CAD); }
+        const alt = arm - ant, etr = d >= 0 ? etp : p - alt, exc = d >= 0 && arm >= AG.CAD - 1e-9 ? d - alt : 0;
+        out.push({ base, dia: r.dia, tipo: r.tipo, chuva_mm: p, etp_mm: etp, etr_mm: etr, def_mm: etp - etr, exc_mm: exc, arm_mm: arm, arm_pct: (arm / AG.CAD) * 100 });
+      }
+    }
+    return out;
+  })();
+
+  const agrupar = (base, chave, soPrev) => {
+    const by = new Map();
+    for (const r of BHC) {
+      if (r.base !== base || (soPrev && r.tipo === 'previsao')) continue;
+      const k = chave(r);
+      let w = by.get(k);
+      if (!w) by.set(k, (w = { k, chuva_mm: 0, etp_mm: 0, etr_mm: 0, def_mm: 0, exc_mm: 0, arm_fim_mm: 0, dias: 0, dias_previsao: 0 }));
+      w.chuva_mm += r.chuva_mm; w.etp_mm += r.etp_mm; w.etr_mm += r.etr_mm; w.def_mm += r.def_mm; w.exc_mm += r.exc_mm; w.arm_fim_mm = r.arm_mm; w.dias += 1;
+      if (r.tipo === 'previsao') w.dias_previsao += 1;
+    }
+    return [...by.values()];
+  };
+  const semanas = (base) => agrupar(base, (r) => { const t = dayT(r.dia); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }).slice(-56);
+  const meses = (base) => agrupar(base, (r) => r.dia.slice(0, 7), true).slice(-13).map((x) => {
+    const n = NORM.find((z) => z.base === base && Number(z.mes) === Number(x.k.slice(5)));
+    const dm = new Date(Date.UTC(Number(x.k.slice(0, 4)), Number(x.k.slice(5)), 0)).getUTCDate();
+    return { ...x, dias_mes: dm, chuva_normal_mm: n ? n.chuva_mm : null, def_normal_mm: n ? n.def_mm : null, exc_normal_mm: n ? n.exc_mm : null, arm_normal_mm: n ? n.arm_mm : null };
+  });
+  const agResumo = (base) => {
+    const obs = AGD.filter((r) => r.tipo !== 'previsao'), prev = AGD.filter((r) => r.tipo === 'previsao');
+    const mean = (a, k) => { const v = a.map((r) => r[k]).filter((x) => x != null).map(Number); return v.length ? d3.mean(v) : null; };
+    const ult7 = (k) => obs.filter((r) => r[k] != null).slice(-7);
+    const comT = obs.filter((r) => r.tmax_c != null && r.tmin_c != null).slice(-30);
+    const solo = obs.slice().reverse().find((r) => r.solo_raiz_pct != null);
+    const nSolo = solo ? NORM.find((n) => n.base === 'citros' && Number(n.mes) === Number(solo.dia.slice(5, 7))) : null;
+    const b = BHC.filter((r) => r.base === base), bo = b.filter((r) => r.tipo !== 'previsao');
+    const hoje = bo[bo.length - 1], fim = b[b.length - 1], b30 = bo.slice(-30);
+    const etp = d3.sum(b30, (r) => r.etp_mm), etr = d3.sum(b30, (r) => r.etr_mm), pct = (hoje.arm_mm / AG.CAD) * 100;
+    return {
+      dia_ref: obs[obs.length - 1].dia, et0_7d: mean(obs.slice(-7), 'et0_mm'), dpv_7d: mean(ult7('dpv_kpa'), 'dpv_kpa'), rad_7d: mean(ult7('rad_mj'), 'rad_mj'),
+      clima_dia: (ult7('dpv_kpa').slice(-1)[0] || {}).dia || null, chuva_prev: d3.sum(prev, (r) => r.chuva_mm || 0), dias_prev: prev.length,
+      gd_30d: d3.sum(comT, (r) => Math.max(0, (Number(r.tmax_c) + Number(r.tmin_c)) / 2 - AG.BGD)),
+      solo_raiz: solo ? solo.solo_raiz_pct : null, solo_dia: solo ? solo.dia : null, solo_normal: nSolo ? nSolo.solo_raiz_pct : null,
+      arm_mm: hoje.arm_mm, arm_pct: pct, faixa: pct >= AG.CONF ? 1 : pct >= AG.AFD ? 2 : 3,
+      def_30d: d3.sum(b30, (r) => r.def_mm), exc_30d: d3.sum(b30, (r) => r.exc_mm), atend: etp ? (etr / etp) * 100 : null, arm_prev_pct: (fim.arm_mm / AG.CAD) * 100,
+    };
+  };
+  const PULV = H.slice(0, 48).map((r) => {
+    const v = r.vento_kmh == null ? null : Number(r.vento_kmh) * 0.748, m = [];
+    if (v == null) m.push('vento não informado'); else { if (v < 3) m.push('vento fraco'); if (v > 10) m.push('vento forte'); }
+    if (r.temp_c >= 30) m.push('temperatura alta'); if (r.umidade_pct < 55) m.push('ar seco'); if ((r.chuva_mm || 0) >= 0.2) m.push('chuva');
+    return { t: r.t, ok: m.length === 0, motivo: m.join(', '), v, temp: r.temp_c, ur: r.umidade_pct };
+  });
+
+  const svgBox = (id, Ht) => { const box = el(id); box.replaceChildren(); const W = Math.max(280, box.clientWidth); return { box, W, svg: d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Ht}`) }; };
+  const margem = (svg, labels) => { const g0 = svg.append('g'); const w = d3.max(labels, (s) => g0.append('text').text(s).node().getComputedTextLength()) || 0; g0.remove(); return Math.ceil(w) + 10; };
+  const eixoY = (svg, y, ml, W, mr, fa) => {
+    const yt = y.ticks(4);
+    svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y).attr('y2', y).attr('stroke', css('--chart-grid'));
+    svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 6).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end').text(fa);
+  };
+
+  // Barras divergentes: excedente para cima, deficiência para baixo
+  function divergente(id, rows, o) {
+    const Ht = 230, { box, W, svg } = svgBox(id, Ht), mt = 12, mb = 24, mr = 8;
+    if (!rows.length) return;
+    const hi = Math.max(5, d3.max(rows, (r) => Math.max(r.exc, r.nexc ?? 0)) || 0), lo = Math.max(5, d3.max(rows, (r) => Math.max(r.def, r.ndef ?? 0)) || 0);
+    const y = d3.scaleLinear([-lo, hi], [Ht - mb, mt]).nice(4), fa = (v) => f0(Math.abs(v));
+    const ml = margem(svg, y.ticks(4).map(fa));
+    eixoY(svg, y, ml, W, mr, fa);
+    const x = d3.scaleBand(rows.map((r) => r.k), [ml, W - mr]).padding(o.pad ?? 0.2);
+    const bw = Math.min(32, x.bandwidth()), off = (x.bandwidth() - bw) / 2;
+    const every = Math.ceil((rows.length * (o.labW || 40)) / (W - ml - mr));
+    svg.append('g').selectAll('text').data(rows.filter((r, i) => (rows.length - 1 - i) % every === 0)).join('text')
+      .attr('x', (r) => x(r.k) + x.bandwidth() / 2).attr('y', Ht - 6).attr('text-anchor', 'middle').text((r) => r.lab);
+    const g = svg.append('g');
+    g.selectAll('rect.e').data(rows).join('rect').attr('class', 'e').attr('x', (r) => x(r.k) + off).attr('width', bw).attr('rx', 2)
+      .attr('y', (r) => y(r.exc)).attr('height', (r) => Math.max(0, y(0) - y(r.exc))).attr('fill', css('--s3')).attr('opacity', (r) => (r.fraco ? 0.4 : 1));
+    g.selectAll('rect.d').data(rows).join('rect').attr('class', 'd').attr('x', (r) => x(r.k) + off).attr('width', bw).attr('rx', 2)
+      .attr('y', y(0)).attr('height', (r) => Math.max(0, y(-r.def) - y(0))).attr('fill', css('--crit')).attr('opacity', (r) => (r.fraco ? 0.35 : 0.85));
+    if (o.normais) {
+      const tick = (data, val) => svg.append('g').selectAll('line').data(data).join('line')
+        .attr('x1', (r) => x(r.k) + off - 3).attr('x2', (r) => x(r.k) + off + bw + 3).attr('y1', (r) => y(val(r))).attr('y2', (r) => y(val(r)))
+        .attr('stroke', css('--ink')).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('opacity', .75);
+      tick(rows.filter((r) => r.nexc > 0.5), (r) => r.nexc);
+      tick(rows.filter((r) => r.ndef > 0.5), (r) => -r.ndef);
+    }
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--chart-axis'));
+    svg.append('text').attr('x', ml + 4).attr('y', mt + 10).text('excedente ↑');
+    svg.append('text').attr('x', ml + 4).attr('y', Ht - mb - 6).text('deficiência ↓');
+    const tp = tip(box);
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - mr - ml).attr('height', Ht - mb - mt).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev), r = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((mx - ml) / x.step())))];
+        g.selectAll('rect').attr('stroke', (q) => (q === r ? css('--ink') : null));
+        tp.show((x(r.k) + x.bandwidth() / 2) * (box.clientWidth / W), d3.pointer(ev, box)[1], r.titulo, r.linhas);
+      })
+      .on('pointerleave', () => { tp.hide(); g.selectAll('rect').attr('stroke', null); });
+  }
+
+  // Linhas diárias, com barras opcionais, trecho de previsão e normais em degrau
+  function linhas(id, o) {
+    const Ht = 220, { box, W, svg } = svgBox(id, Ht), mt = 12, mb = 24, mr = 10;
+    const all = o.series.flatMap((s) => s.pts).concat(o.barras ? o.barras.pts : []).filter((p) => p.t);
+    if (!all.length) return;
+    const t0 = d3.min(all, (p) => p.t), t1 = d3.max(all, (p) => p.t);
+    const ymax = Math.max(o.ymin ?? 0, d3.max(all, (p) => p.v) || 0);
+    const y = d3.scaleLinear([0, o.ymax ?? ymax], [Ht - mb, mt]).nice(4), fa = o.fmtAxis || f0;
+    const ml = margem(svg, y.ticks(4).map(fa));
+    const x = d3.scaleUtc([t0, new Date(+t1 + (o.barras ? 864e5 : 0))], [ml, W - mr]);
+    const cx = (p) => x(p.t) + (o.barras ? (x(new Date(+p.t + 864e5)) - x(p.t)) / 2 : 0);
+    if (o.prevIni) {
+      const xp = x(o.prevIni);
+      svg.append('rect').attr('x', xp).attr('y', mt).attr('width', Math.max(0, W - mr - xp)).attr('height', Ht - mb - mt).attr('fill', css('--chart-axis')).attr('opacity', .18);
+      svg.append('text').attr('x', xp + 4).attr('y', mt + 10).text('previsão');
+    }
+    (o.faixas || []).forEach(([a, b, c]) => svg.append('rect').attr('x', ml).attr('width', W - mr - ml).attr('y', y(b)).attr('height', Math.max(0, y(a) - y(b))).attr('fill', css(c)).attr('opacity', .1));
+    eixoY(svg, y, ml, W, mr, fa);
+    const span = (t1 - t0) / 864e5;
+    const xt = span > 120 ? x.ticks(d3.utcMonth.every(Math.max(1, Math.ceil(((span / 30) * 46) / (W - ml - mr))))) : x.ticks(Math.max(2, Math.floor((W - ml - mr) / 60)));
+    svg.append('g').selectAll('text').data(xt).join('text').attr('x', (d) => x(d)).attr('y', Ht - 6).attr('text-anchor', 'middle').text((d) => (span > 120 ? fMesPt(d) : fDia(d)));
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', Ht - mb).attr('y2', Ht - mb).attr('stroke', css('--chart-axis'));
+    if (o.barras) {
+      const bw = Math.max(1, Math.min(32, x(new Date(+t0 + 864e5)) - x(t0) - 1));
+      svg.append('g').selectAll('rect').data(o.barras.pts.filter((p) => p.v != null)).join('rect').attr('x', (p) => x(p.t)).attr('width', bw).attr('rx', 1)
+        .attr('y', (p) => y(p.v)).attr('height', (p) => Math.max(0, y(0) - y(p.v))).attr('fill', css(o.barras.color)).attr('opacity', .85);
+    }
+    (o.refs || []).forEach((r) => {
+      svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(r.y)).attr('y2', y(r.y)).attr('stroke', css('--crit')).attr('stroke-dasharray', '4 3');
+      svg.append('text').attr('x', W - mr - 4).attr('y', y(r.y) - 4).attr('text-anchor', 'end').text(r.label);
+    });
+    o.series.forEach((s) => {
+      svg.append('path').datum(s.pts.filter((p) => p.v != null)).attr('fill', 'none').attr('stroke', css(s.color)).attr('stroke-width', s.w || 2)
+        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('stroke-dasharray', s.dash || null)
+        .attr('d', (s.step ? d3.line().curve(d3.curveStepAfter) : d3.line()).x(cx).y((p) => y(p.v)));
+    });
+    const tp = tip(box), rule = svg.append('line').attr('y1', mt).attr('y2', Ht - mb).attr('stroke', css('--chart-axis')).attr('visibility', 'hidden');
+    const ref = [...new Map(o.series.filter((s) => !s.semTip).flatMap((s) => s.pts).map((p) => [+p.t, p])).values()].sort((a, b) => a.t - b.t);
+    const bis = d3.bisector((p) => p.t).center;
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - mr - ml).attr('height', Ht - mb - mt).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev), p = ref[Math.max(0, Math.min(ref.length - 1, bis(ref, new Date(+x.invert(mx) - (o.barras ? 432e5 : 0)))))];
+        const xx = cx(p); rule.attr('x1', xx).attr('x2', xx).attr('visibility', 'visible');
+        const at = (s) => s.pts.find((q) => +q.t === +p.t) || (s.step ? s.pts.filter((q) => q.t <= p.t).pop() : null);
+        const lines = [];
+        if (o.barras) { const b = o.barras.pts.find((q) => +q.t === +p.t); if (b && b.v != null) lines.push(o.barras.name + ': ' + o.fmt(b.v)); }
+        o.series.forEach((s) => { const q = at(s); if (q && q.v != null && !lines.some((l) => l.startsWith(s.name + ':'))) lines.push(s.name + ': ' + o.fmt(q.v)); });
+        tp.show(xx * (box.clientWidth / W), d3.pointer(ev, box)[1], fDiaAno(p.t) + (p.prev ? ' (previsão)' : ''), lines);
+      })
+      .on('pointerleave', () => { tp.hide(); rule.attr('visibility', 'hidden'); });
+  }
+
+  function normaisMes(base, t0, t1, val) {
+    const nm = []; let c = new Date(Date.UTC(t0.getUTCFullYear(), t0.getUTCMonth(), 1));
+    while (c <= t1) { const z = NORM.find((q) => q.base === base && Number(q.mes) === c.getUTCMonth() + 1); nm.push({ t: c < t0 ? t0 : c, v: z ? val(z) : null }); c = new Date(Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + 1, 1)); }
+    nm.push({ t: t1, v: nm[nm.length - 1].v });
+    return nm;
+  }
+
+  function desenharAgro() {
+    el('agToggle').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.b === agBase)));
+    if (!BHC.length) {
+      el('agSub').textContent = 'Os dados agrometeorológicos não estão disponíveis nesta atualização.';
+      el('agRisk').hidden = true; ['agTiles', 'agTiles2', 'cAgSem', 'cAgMes', 'cAgArm', 'cAgSolo', 'cAgEt', 'cAgPulv'].forEach((i) => el(i).replaceChildren()); return;
+    }
+    const base = agBase, R = agResumo(base), cit = base === 'citros';
+    const mm = (v) => f1(v) + ' mm';
+    el('agSub').textContent = `Balanço hídrico climatológico, evapotranspiração e umidade do solo no ponto de Itabaianinha. Dados observados até ${fDiaAno(dayT(R.dia_ref))}; depois disso, ${R.dias_prev} dias de previsão.`;
+    el('agRisk').dataset.n = [1, 2, 4][R.faixa - 1];
+    el('agLvl').textContent = ['Solo com água', 'Água em queda', 'Déficit hídrico'][R.faixa - 1];
+    const guarda = `${cit ? 'No balanço dos citros' : 'No balanço de referência (gramado que transpira toda a ET0)'}, o solo guarda ${f0(R.arm_mm)} mm dos ${AG.CAD} mm que consegue reter (${f0(R.arm_pct)}%)`;
+    el('agTxt').textContent = guarda + ['.', `, abaixo de ${AG.CONF}%.`, `, abaixo de ${AG.AFD}%, o limite da água facilmente disponível.`][R.faixa - 1];
+    el('agDica').textContent = cit
+      ? ['A planta retira água sem esforço; irrigação não é necessária agora.', 'Ainda acima do limite de estresse, mas vale acompanhar e planejar a irrigação.', 'A planta fecha os estômatos e reduz o crescimento: pomares irrigados devem repor a água; nos de sequeiro, evite adubação e podas até a volta da chuva.'][R.faixa - 1]
+      : ['Água suficiente para culturas e pastagens.', 'Culturas sem irrigação começam a sentir a falta de chuva.', 'Culturas e pastagens sem irrigação estão sob estresse hídrico; a vegetação seca também aumenta o risco de fogo.'][R.faixa - 1];
+    const pc = (v) => (v < AG.AFD ? 'bad' : v < AG.CONF ? 'warn' : '');
+    el('agTiles').replaceChildren(
+      tile('Água disponível no solo', f0(R.arm_pct), '% da CAD', `${f0(R.arm_mm)} mm hoje · ${f0(R.arm_prev_pct)}% no fim da previsão`, pc(R.arm_pct)),
+      tile('Deficiência hídrica em 30 dias', f0(R.def_30d), 'mm', cit ? 'água que a cultura deixou de usar' : 'ETP menos ETR', R.def_30d >= 10 ? 'bad' : ''),
+      tile('Excedente hídrico em 30 dias', f0(R.exc_30d), 'mm', 'água que drenou além da CAD'),
+      tile('Atendimento hídrico em 30 dias', nn(R.atend, f0), '%', cit ? 'ETR ÷ ETc: quanto da demanda foi atendida' : 'ETR ÷ ET0', R.atend == null ? '' : pc(R.atend)),
+    );
+    el('agTiles2').replaceChildren(
+      tile('ET0 média, últimos 7 dias', nn(R.et0_7d, f1), 'mm/dia', 'evapotranspiração de referência'),
+      tile('ETc citros, últimos 7 dias', nn(R.et0_7d == null ? null : R.et0_7d * AG.KC, f1), 'mm/dia', 'Kc 0,65 × ET0: lâmina diária a repor'),
+      tile('Chuva prevista', f1(R.chuva_prev), 'mm', `nos próximos ${R.dias_prev} dias`),
+      tile('Umidade do solo, zona das raízes', nn(R.solo_raiz, f0), '%', `da saturação · normal do mês ${nn(R.solo_normal, f0)}%` + (R.solo_dia ? ` · em ${fDia(dayT(R.solo_dia))}` : '')),
+      tile('Déficit de pressão de vapor', nn(R.dpv_7d, f2), 'kPa', 'média de 7 dias; quanto maior, mais água a planta perde'),
+      tile('Radiação solar, média de 7 dias', nn(R.rad_7d, f1), 'MJ/m²', 'por dia: energia para a evapotranspiração'),
+      tile('Graus-dia em 30 dias', f0(R.gd_30d), '°C·dia', 'acima de 13 °C, a temperatura-base dos citros'),
+      tile('Horas boas para pulverizar', f0(PULV.slice(0, 24).filter((r) => r.ok).length), 'de 24 h', `${PULV.filter((r) => r.ok).length} nas próximas 48 h`),
+    );
+
+    divergente('cAgSem', semanas(base).map((r) => {
+      const ini = dayT(r.k), fim = new Date(+ini + 6 * 864e5);
+      return { k: r.k, lab: fDia(ini), exc: r.exc_mm, def: r.def_mm, fraco: r.dias_previsao > 0 || r.dias < 7,
+        titulo: `Semana de ${fDia(ini)} a ${fDia(fim)}` + (r.dias_previsao ? ` (${r.dias_previsao} dia(s) de previsão)` : r.dias < 7 ? ' (incompleta)' : ''),
+        linhas: [`Chuva: ${mm(r.chuva_mm)}`, `ETP: ${mm(r.etp_mm)} · ETR: ${mm(r.etr_mm)}`, `Deficiência: ${mm(r.def_mm)}`, `Excedente: ${mm(r.exc_mm)}`, `Água no solo no fim: ${mm(r.arm_fim_mm)}`] };
+    }), { labW: 42, pad: 0.15 });
+
+    const M = meses(base);
+    divergente('cAgMes', M.map((r) => ({ k: r.k, lab: nomeMes(r.k), exc: r.exc_mm, def: r.def_mm, nexc: r.exc_normal_mm, ndef: r.def_normal_mm, fraco: r.dias < r.dias_mes,
+      titulo: nomeMes(r.k) + (r.dias < r.dias_mes ? ` (${r.dias} de ${r.dias_mes} dias)` : ''),
+      linhas: [`Chuva: ${mm(r.chuva_mm)} (normal ${nn(r.chuva_normal_mm, mm)})`, `ETP: ${mm(r.etp_mm)} · ETR: ${mm(r.etr_mm)}`, `Deficiência: ${mm(r.def_mm)} (normal ${nn(r.def_normal_mm, mm)})`, `Excedente: ${mm(r.exc_mm)} (normal ${nn(r.exc_normal_mm, mm)})`] })),
+    { normais: true, labW: 44, pad: 0.3 });
+    const tb = el('tAgMes').querySelector('tbody'); tb.replaceChildren();
+    M.slice().reverse().forEach((r) => {
+      const tr = document.createElement('tr');
+      [[nomeMes(r.k) + (r.dias < r.dias_mes ? ` (${r.dias} d)` : '')], [f0(r.chuva_mm), 'n'], [nn(r.chuva_normal_mm, f0), 'n'], [f0(r.etp_mm), 'n'], [f0(r.etr_mm), 'n'],
+        [f0(r.def_mm), 'n' + (r.def_mm >= 30 ? ' bad' : '')], [nn(r.def_normal_mm, f0), 'n'], [f0(r.exc_mm), 'n'], [nn(r.exc_normal_mm, f0), 'n'], [f0(r.arm_fim_mm), 'n']]
+        .forEach(([v, c]) => { const td = document.createElement('td'); td.textContent = v; if (c) td.className = c; tr.append(td); });
+      tb.append(tr);
+    });
+
+    const b = BHC.filter((r) => r.base === base).slice(-372);
+    const pts = b.map((r) => ({ t: dayT(r.dia), v: r.arm_pct, prev: r.tipo === 'previsao' }));
+    const obs = pts.filter((p) => !p.prev), prv = pts.filter((p, i) => p.prev || (pts[i + 1] && pts[i + 1].prev));
+    linhas('cAgArm', { ymax: 100, fmt: (v) => f0(v) + '% da CAD', fmtAxis: (v) => v + '%', prevIni: prv.length > 1 ? prv[1].t : null,
+      faixas: [[0, AG.AFD, '--crit']], refs: [{ y: AG.AFD, label: 'limite da água facilmente disponível' }],
+      series: [{ name: 'Água no solo', color: '--s3', pts: obs }, { name: 'Previsão', color: '--s3', dash: '4 3', pts: prv },
+        { name: 'Normal 1991–2020', color: '--chart-axis', step: true, dash: '2 3', semTip: true, pts: normaisMes(base, obs[0].t, pts[pts.length - 1].t, (z) => (z.arm_mm / AG.CAD) * 100) }] });
+
+    const so = AGD.filter((r) => r.solo_raiz_pct != null).slice(-365);
+    if (so.length) linhas('cAgSolo', { ymax: 100, fmt: (v) => f0(v) + '%', fmtAxis: (v) => v + '%',
+      series: [{ name: 'Zona das raízes', color: '--s1', pts: so.map((r) => ({ t: dayT(r.dia), v: r.solo_raiz_pct })) },
+        { name: 'Superfície', color: '--s2', w: 1.5, pts: so.map((r) => ({ t: dayT(r.dia), v: r.solo_sup_pct })) },
+        { name: 'Normal da zona das raízes', color: '--chart-axis', step: true, dash: '2 3', semTip: true, pts: normaisMes('citros', dayT(so[0].dia), dayT(so[so.length - 1].dia), (z) => z.solo_raiz_pct) }] });
+    else el('cAgSolo').replaceChildren();
+
+    const o30 = AGD.filter((r) => r.tipo !== 'previsao').slice(-30), pv = AGD.filter((r) => r.tipo === 'previsao'), dd = o30.concat(pv);
+    const serie = (k, f = (v) => v) => dd.map((r) => ({ t: dayT(r.dia), v: r[k] == null ? null : f(Number(r[k])), prev: r.tipo === 'previsao' }));
+    linhas('cAgEt', { ymin: 8, fmt: (v) => f1(v) + ' mm', prevIni: pv.length ? dayT(pv[0].dia) : null,
+      barras: { name: 'Chuva', color: '--s3', pts: serie('chuva_mm') },
+      series: [{ name: 'ET0 (referência)', color: '--s2', pts: serie('et0_mm') }, { name: 'ETc citros', color: '--s1', pts: serie('et0_mm', (v) => v * AG.KC) }] });
+
+    // Janela de pulverização
+    const { box, W, svg } = svgBox('cAgPulv', 80), hb = 40, mt = 6;
+    const x = d3.scaleBand(PULV.map((r) => +r.t), [4, W - 4]).paddingInner(0.12);
+    const g = svg.append('g');
+    g.selectAll('rect').data(PULV).join('rect').attr('x', (r) => x(+r.t)).attr('y', mt).attr('width', x.bandwidth()).attr('height', hb).attr('rx', 2)
+      .attr('fill', (r) => css(r.ok ? '--ok' : '--chart-axis')).attr('opacity', (r) => (r.ok ? 0.9 : 0.5));
+    svg.append('g').selectAll('text').data(PULV.filter((r) => r.t.getUTCHours() % 6 === 0)).join('text').attr('x', (r) => x(+r.t)).attr('y', mt + hb + 16)
+      .text((r) => (r.t.getUTCHours() === 0 ? fDia(r.t) : fHH(r.t)));
+    const tp = tip(box);
+    svg.append('rect').attr('x', 4).attr('y', mt).attr('width', W - 8).attr('height', hb).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev), r = PULV[Math.max(0, Math.min(PULV.length - 1, Math.floor((mx - 4) / x.step())))];
+        g.selectAll('rect').attr('stroke', (q) => (q === r ? css('--ink') : null));
+        tp.show((x(+r.t) + x.bandwidth() / 2) * (box.clientWidth / W), d3.pointer(ev, box)[1], fHora(r.t),
+          [r.ok ? 'Favorável' : 'Desfavorável: ' + r.motivo, `Vento a 2 m ${r.v == null ? '—' : f0(r.v) + ' km/h'} · ${f1(r.temp)} °C · UR ${f0(r.ur)}%`]);
+      })
+      .on('pointerleave', () => { tp.hide(); g.selectAll('rect').attr('stroke', null); });
+  }
+  el('agToggle').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { agBase = b.dataset.b; desenharAgro(); }));
+
+  function tudo() {
+    desenharResumo(); desenharHorario(); desenharAvisos(); desenharTabelas(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro();
+  }
+  document.querySelectorAll('header .toggle button').forEach((b) => b.addEventListener('click', () => {
     janela = Number(b.dataset.j);
-    document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('header .toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     desenharResumo(); desenharHorario();
   }));
   tudo();
-  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { desenharHorario(); desenharSeca(); desenharMapa(); }, 200); });
+  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { desenharHorario(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro(); }, 200); });
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', tudo);
   new MutationObserver(tudo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();

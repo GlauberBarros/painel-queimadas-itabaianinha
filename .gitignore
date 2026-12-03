@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 dados/email.json
+dados/dados.js
+dados/relatorio.pdf

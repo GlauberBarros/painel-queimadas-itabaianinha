@@ -6,12 +6,13 @@ Este projeto é o painel público da Secretaria Municipal de Meio Ambiente, com 
 
 | Caminho | Para que serve |
 |---|---|
-| `scripts/coletar.py` | Coleta a previsão hora a hora (Open-Meteo, com o MET Norway como reserva), a chuva e a ET0 dos últimos 60 dias, a previsão e os avisos do INMET e os focos de calor do INPE (raio de 50 km, últimas 72 h). |
+| `scripts/coletar.py` | Coleta a previsão hora a hora (Open-Meteo, com o MET Norway como reserva), a chuva e a ET0 dos últimos 60 dias, a qualidade do ar (MP2,5, MP10, NO₂ e SO₂ do modelo CAMS), a previsão e os avisos do INMET e os focos de calor do INPE (raio de 50 km, últimas 72 h). |
+| `scripts/agro.py` | Dados agrometeorológicos diários (NASA POWER e Open-Meteo) para o balanço hídrico. Roda uma vez por dia, às 6h. |
 | `scripts/relatorio.py` | Gera o boletim `relatorio.pdf`: risco (índice de Angström), resumo de 24 e 48 h, seca, INMET, gráficos e mapa dos focos. |
 | `scripts/pagina_dados.py` | Gera o `dados.js` que a página lê. |
 | `scripts/email_boletim.py` | Monta o assunto e o corpo HTML do e-mail. |
 | `scripts/enviar_email.py` | Envia o e-mail por SMTP, com o PDF em anexo. |
-| `dados/` | Últimos dados coletados. Se uma fonte falhar, o painel continua com o último arquivo bom. `municipios.json` tem os limites municipais do IBGE usados no mapa. |
+| `dados/` | Últimos dados coletados. Se uma fonte falhar, o painel continua com o último arquivo bom. `municipios.json` tem os limites municipais do IBGE usados no mapa e `agro_normal.json` as normais agrometeorológicas 1991–2020. |
 | `docs/` | O site publicado: `index.html`, `dados.js` e `relatorio.pdf`. |
 | `.github/workflows/atualizar.yml` | A rotina automática. Atualiza o painel a cada 3 horas e envia o e-mail às 6h e às 18h (horário de Sergipe). |
 

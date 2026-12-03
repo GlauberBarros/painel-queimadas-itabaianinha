@@ -40,6 +40,16 @@ jobs:
         # Uma fonte que falhar não derruba o resto: fica valendo o último arquivo salvo em dados/.
         run: python3 scripts/coletar.py dados
 
+      - name: Dados agrometeorológicos (uma vez por dia, às 6h)
+        # NASA POWER + Open-Meteo. Roda na execução das 6h, em execuções manuais e sempre que o arquivo faltar.
+        if: github.event.schedule == '14 9,21 * * *' || github.event_name == 'workflow_dispatch' || hashFiles('dados/agro_diario.json') == ''
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date +%H)" -ge 12 ] && [ -f dados/agro_diario.json ]; then
+            echo "Execução das 18h: mantém os dados agro de hoje."; exit 0
+          fi
+          python3 scripts/agro.py dados
+
       - name: Gerar boletim em PDF
         run: python3 scripts/relatorio.py dados
 

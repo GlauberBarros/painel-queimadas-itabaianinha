@@ -92,6 +92,25 @@ def _():
     hoje = agora.strftime('%Y-%m-%d')
     save('chuva_diaria.json', [{'dia': t, 'chuva_mm': d['precipitation_sum'][i], 'et0_mm': d['et0_fao_evapotranspiration'][i]} for i, t in enumerate(d['time']) if t <= hoje])
 
+@fonte('qualidade-ar')
+def _():
+    # CAMS (Copernicus) via Open-Meteo: 71 h passadas (para as médias de 24 h) + 48 h de previsão
+    hv = ['pm2_5', 'pm10', 'nitrogen_dioxide', 'sulphur_dioxide']
+    url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%s&longitude=%s&hourly=%s&past_days=4&forecast_days=3&timezone=America%%2FMaceio' % (LAT, LON, ','.join(hv))
+    h = json.loads(get(url, tries=3))['hourly']
+    names = {'pm2_5': 'mp25_ugm3', 'pm10': 'mp10_ugm3', 'nitrogen_dioxide': 'no2_ugm3', 'sulphur_dioxide': 'so2_ugm3'}
+    pas, prev = [], []
+    for i, t in enumerate(h['time']):
+        r = {'hora': t, 'periodo': 'passado' if datetime.fromisoformat(t).replace(tzinfo=TZ) < hora_atual else 'previsao'}
+        for k, n in names.items():
+            v = h[k][i]
+            r[n] = None if v is None else round(v, 1)
+        (pas if r['periodo'] == 'passado' else prev).append(r)
+    rows = pas[-71:] + prev[:48]
+    if len(prev) < 24 or all(r['mp25_ugm3'] is None for r in prev[:24]):
+        raise RuntimeError('qualidade do ar: previsão incompleta')
+    save('qualidade_ar.json', rows)
+
 @fonte('inmet-previsao')
 def _():
     p = json.loads(get('https://apiprevmet3.inmet.gov.br/previsao/' + IBGE))[IBGE]
