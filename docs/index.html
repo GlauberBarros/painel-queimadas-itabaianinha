@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Risco de Queimadas Itabaianinha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+/* Layout: boletim público em coluna única (máx. 1080px); faixa de risco no topo, depois blocos em grade que viram uma coluna no celular. */
+:root {
+  --bg: #f6f7f4;
+  --panel: #ffffff;
+  --ink: #1b2620;
+  --muted: #5c6a62;
+  --line: #dde3dc;
+  --accent: #2f5d46;          /* verde institucional (Meio Ambiente) */
+  --chart-grid: #e7ebe5;
+  --chart-axis: #b7c1b9;
+  --s1: #2f5d46; --s2: #c2701e; --s3: #3b6fb6; --s4: #7c5aa6;
+  --ok: #1f7a4d; --warn: #b9640f; --high: #c2410c; --crit: #b42318;
+  --crit-bg: #fdecea; --high-bg: #fff1e6; --warn-bg: #fff7e0; --ok-bg: #e8f5ee;
+  --tip-bg: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613; --panel: #18201b; --ink: #e8eee9; --muted: #9aa8a0; --line: #2a352e;
+    --accent: #7fc4a0; --chart-grid: #232d27; --chart-axis: #3d4a42;
+    --s1: #7fc4a0; --s2: #f0a35a; --s3: #7fa8e6; --s4: #b99ae0;
+    --ok: #5cc78e; --warn: #f0b04d; --high: #f28a4b; --crit: #f26b5e;
+    --crit-bg: #3a1a17; --high-bg: #3a2414; --warn-bg: #352a12; --ok-bg: #15301f;
+    --tip-bg: #202a24; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111613; --panel: #18201b; --ink: #e8eee9; --muted: #9aa8a0; --line: #2a352e;
+  --accent: #7fc4a0; --chart-grid: #232d27; --chart-axis: #3d4a42;
+  --s1: #7fc4a0; --s2: #f0a35a; --s3: #7fa8e6; --s4: #b99ae0;
+  --ok: #5cc78e; --warn: #f0b04d; --high: #f28a4b; --crit: #f26b5e;
+  --crit-bg: #3a1a17; --high-bg: #3a2414; --warn-bg: #352a12; --ok-bg: #15301f;
+  --tip-bg: #202a24; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.05; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: .86rem; }
+.eyebrow { font-family: var(--display); font-size: .95rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; }
+header { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; }
+header .t { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 22rem; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.toggle button { font: 600 1rem var(--display); letter-spacing: .03em; border: 0; background: transparent; color: var(--ink); padding: 8px 16px; cursor: pointer; }
+.toggle button + button { border-left: 1px solid var(--line); }
+.toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.toggle button:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.risk { border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center; border: 1px solid var(--line); }
+.risk .lvl { grid-row: span 2; font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1; text-transform: uppercase; letter-spacing: .03em; }
+.risk[data-n="4"] { background: var(--crit-bg); } .risk[data-n="4"] .lvl { color: var(--crit); }
+.risk[data-n="3"] { background: var(--high-bg); } .risk[data-n="3"] .lvl { color: var(--high); }
+.risk[data-n="2"] { background: var(--warn-bg); } .risk[data-n="2"] .lvl { color: var(--warn); }
+.risk[data-n="1"] { background: var(--ok-bg); } .risk[data-n="1"] .lvl { color: var(--ok); }
+@media (max-width: 560px) { .risk { grid-template-columns: 1fr; } .risk .lvl { grid-row: auto; } }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tile .k { font-size: .8rem; color: var(--muted); }
+.tile .v { font-family: var(--display); font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: 1rem; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.tile .s { font-size: .78rem; color: var(--muted); }
+.v.bad { color: var(--crit); } .v.warn { color: var(--warn); }
+section { display: flex; flex-direction: column; gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chart { position: relative; min-height: 200px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 11px var(--body); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tip { position: absolute; pointer-events: none; background: var(--tip-bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: .78rem; box-shadow: 0 4px 14px rgb(0 0 0 / .12); white-space: nowrap; z-index: 3; font-variant-numeric: tabular-nums; }
+.tip b { display: block; color: var(--muted); font-weight: 500; }
+.tablewrap { overflow-x: auto; }
+.tablewrap.scroll { max-height: 22rem; overflow-y: auto; }
+.tablewrap.scroll th { position: sticky; top: 0; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+td.n, th.n { text-align: right; }
+.alert { border-left: 5px solid var(--warn); }
+.alert.none { border-left-color: var(--ok); }
+.help { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 10px 24px; }
+.help .num { font-family: var(--display); font-size: 1.6rem; font-weight: 700; color: var(--accent); user-select: all; }
+footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+.map { min-height: 300px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="t">
+      <span class="eyebrow">Secretaria Municipal de Meio Ambiente · Itabaianinha (SE)</span>
+      <h1>Tempo e risco de queimadas</h1>
+      <p class="muted" id="atualizado">Carregando dados…</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Período da previsão">
+      <button type="button" id="j24" data-j="24" aria-pressed="true">Próximas 24 h</button>
+      <button type="button" id="j48" data-j="48" aria-pressed="false">Próximas 48 h</button>
+    </div>
+  </header>
+
+  <div class="risk" id="risk" data-n="4">
+    <div class="lvl" id="riskLvl">—</div>
+    <p id="riskTxt">—</p>
+    <p class="muted" id="riskSub">—</p>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="help">
+    <div><span class="eyebrow">Viu fogo ou fumaça?</span><p>Ligue para o Corpo de Bombeiros</p><span class="num">193</span></div>
+    <div><span class="eyebrow">Defesa Civil</span><p>Emergências e orientações</p><span class="num">199</span></div>
+    <div><span class="eyebrow">Com risco alto ou crítico</span><p>Não queime lixo, folhas ou restos de roçado. Uma fagulha pode virar incêndio em minutos.</p></div>
+  </div>
+
+  <section>
+    <h2>Avisos meteorológicos do INMET</h2>
+    <div class="card alert" id="avisos"></div>
+  </section>
+
+  <section>
+    <h2>Hora a hora</h2>
+    <div class="grid">
+      <div class="card"><h3>Risco de fogo (índice de Angström)</h3><p class="muted">Quanto mais baixo, maior o risco. Abaixo de 2,0: crítico; 2,0 a 2,5: alto; 2,5 a 4,0: moderado; acima de 4,0: baixo.</p><div class="chart" id="cRisco"></div></div>
+      <div class="card"><h3>Temperatura (°C)</h3><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Temperatura</span><span><i class="sw" style="background:var(--s2)"></i>Sensação térmica</span></div><div class="chart" id="cTemp"></div></div>
+      <div class="card"><h3>Umidade relativa do ar (%)</h3><p class="muted">Abaixo de 30% a vegetação seca rápido e o fogo se espalha com facilidade.</p><div class="chart" id="cUr"></div></div>
+      <div class="card"><h3>Vento (km/h)</h3><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Vento médio</span><span><i class="sw" style="background:var(--s3)"></i>Rajadas</span></div><div class="chart" id="cVento"></div></div>
+      <div class="card"><h3>Chuva prevista (mm por hora)</h3><div class="legend"><span><i class="sw" style="background:var(--s3);height:10px;width:10px"></i>Chuva (mm)</span><span><i class="sw" style="background:var(--s4)"></i>Probabilidade (%, eixo à direita)</span></div><div class="chart" id="cChuva"></div></div>
+      <div class="card"><h3>Índice ultravioleta</h3><p class="muted">0–2 baixo · 3–5 moderado · 6–7 alto · 8–10 muito alto · 11+ extremo.</p><div class="chart" id="cUv"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Focos de calor detectados por satélite</h2>
+    <p class="muted" id="focosResumo">—</p>
+    <div class="card">
+      <h3>Mapa dos focos (raio de 50 km, últimas 72 h)</h3>
+      <div class="legend"><span><i class="dot" style="background:var(--crit)"></i>Últimas 24 h</span><span><i class="dot" style="background:var(--warn)"></i>24 a 48 h</span><span><i class="dot" style="background:var(--chart-axis)"></i>48 a 72 h</span><span>Anéis a 10, 25 e 50 km do centro de Itabaianinha</span></div>
+      <div class="chart map" id="cMapa"></div>
+    </div>
+    <div class="card"><div class="tablewrap scroll"><table id="tFocos"><thead><tr><th>Data e hora</th><th>Município</th><th>UF</th><th class="n">Distância</th><th>Satélite</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+
+  <section>
+    <h2>Seca e chuva recente</h2>
+    <div class="tiles" id="seca"></div>
+    <div class="card"><h3>Chuva diária nos últimos 60 dias (mm)</h3><p class="muted">Estimativa diária para o ponto de Itabaianinha; o último dia ainda está incompleto.</p><div class="chart" id="cChuva60"></div></div>
+  </section>
+
+  <section>
+    <h2>Previsão oficial do INMET</h2>
+    <div class="card"><div class="tablewrap"><table id="tInmet"><thead><tr><th>Dia</th><th>Período</th><th>Tempo</th><th class="n">Mín. °C</th><th class="n">Máx. °C</th><th class="n">UR mín. %</th><th class="n">UR máx. %</th><th>Vento</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+
+  <footer>
+    <p><b>Índice de Angström</b> = umidade relativa ÷ 20 + (27 − temperatura) ÷ 10, calculado hora a hora. É um índice simples de risco de incêndio florestal: valores baixos indicam ar quente e seco. O nível de risco do topo usa a pior hora do período escolhido.</p>
+    <p>Fontes: previsão hora a hora do <span id="fonteH">Open-Meteo</span>; previsão por período e avisos do INMET; focos de calor do INPE (Programa Queimadas); limites municipais do IBGE. Página atualizada automaticamente a cada 3 horas. <a href="relatorio.pdf">Baixar o boletim em PDF</a>.</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="dados.js"></script>
+<script>
+(function () {
+  const D = window.DADOS;
+  if (!D || !window.d3) { document.getElementById('atualizado').textContent = 'Não foi possível carregar os dados agora. Tente recarregar a página.'; return; }
+  const L = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$', ''] });
+  const f0 = L.format(',.0f'), f1 = L.format(',.1f'), f2 = L.format(',.2f');
+  const parse = (s) => new Date(String(s).length <= 10 ? s + 'T00:00:00Z' : String(s).slice(0, 16) + ':00Z');
+  const fHora = d3.utcFormat('%d/%m às %Hh'), fDia = d3.utcFormat('%d/%m'), fHH = d3.utcFormat('%Hh'), fDH = d3.utcFormat('%d/%m %H:%M');
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const el = (id) => document.getElementById(id);
+  const NOMES = { 4: 'Risco crítico', 3: 'Risco alto', 2: 'Risco moderado', 1: 'Risco baixo' };
+  const FRASE = {
+    4: 'condições muito favoráveis ao início e à propagação do fogo. Não faça queimadas e redobre a atenção.',
+    3: 'condições favoráveis ao fogo, sobretudo nas horas mais quentes e secas. Evite qualquer queima.',
+    2: 'fogo possível, com propagação limitada. Atenção nas horas da tarde.',
+    1: 'condições desfavoráveis ao fogo.',
+  };
+
+  const H = D.horario.map((r) => ({ ...r, t: parse(r.hora), ang: Math.round((r.umidade_pct / 20 + (27 - r.temp_c) / 10) * 100) / 100 }));
+  const nivel = (i) => (i < 2 ? 4 : i < 2.5 ? 3 : i < 4 ? 2 : 1);
+  const resumo = (n) => {
+    const h = H.slice(0, n);
+    const vals = (k) => h.map((x) => x[k]).filter((v) => v != null);
+    const mx = (k) => (vals(k).length ? d3.max(vals(k)) : null), mn = (k) => (vals(k).length ? d3.min(vals(k)) : null);
+    const pior = h.reduce((a, b) => (b.ang < a.ang ? b : a));
+    return { n, tmax: mx('temp_c'), tmin: mn('temp_c'), sens: mx('sensacao_c'), urmin: mn('umidade_pct'), raj: mx('rajada_kmh'), vento: mx('vento_kmh'),
+      chuva: d3.sum(h, (x) => x.chuva_mm || 0), prob: mx('prob_chuva_pct'), uv: mx('uv'), h30: h.filter((x) => x.umidade_pct < 30).length,
+      hrisco: h.filter((x) => x.ang < 2.5).length, pior, nivel: nivel(pior.ang) };
+  };
+
+  el('atualizado').textContent = 'Atualizado em ' + fHora(parse(D.gerado_em)) + ' (horário local) · previsão a partir de ' + fHora(H[0].t);
+  el('fonteH').textContent = D.fonte_horaria;
+  let janela = 24;
+
+  function tip(box) {
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.append(t);
+    return {
+      show(x, y, title, lines) {
+        t.replaceChildren(); const b = document.createElement('b'); b.textContent = title; t.append(b);
+        lines.forEach((l) => { const d = document.createElement('div'); d.textContent = l; t.append(d); });
+        t.hidden = false;
+        const W = box.clientWidth; let left = x + 12; if (left + t.offsetWidth > W) left = x - t.offsetWidth - 12; if (left < 0) left = 0;
+        let top = y - t.offsetHeight - 8; if (top < 0) top = y + 12;
+        t.style.left = left + 'px'; t.style.top = top + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  // Gráfico por hora: series [{key,name,color,fmt,type,right}]
+  function hourly(id, opts) {
+    const box = el(id); box.replaceChildren();
+    const data = H.slice(0, janela);
+    const W = Math.max(280, box.clientWidth), Ht = 200, mt = 10, mb = 24;
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Ht}`);
+    const main = opts.series.filter((s) => !s.right);
+    let lo = d3.min(data, (p) => d3.min(main, (s) => p[s.key])), hi = d3.max(data, (p) => d3.max(main, (s) => p[s.key]));
+    if (opts.y) { if (opts.y[0] != null) lo = Math.min(lo, opts.y[0]); if (opts.y[1] != null) hi = Math.max(hi, opts.y[1]); }
+    const y = d3.scaleLinear([lo, hi], [Ht - mb, mt]).nice(4);
+    const yt = y.ticks(4), fa = opts.fmtAxis || f0;
+    const g0 = svg.append('g'); const wmax = d3.max(yt, (v) => g0.append('text').text(fa(v)).node().getComputedTextLength()); g0.remove();
+    const ml = Math.ceil(wmax) + 8;
+    const right = opts.series.some((s) => s.right), mr = right ? 34 : 10;
+    const y2 = d3.scaleLinear([0, 100], [Ht - mb, mt]);
+    const step = 3600e3, bars = opts.series.some((s) => s.type === 'bar');
+    const x = d3.scaleUtc([data[0].t, new Date(+data[data.length - 1].t + (bars ? step : 0))], [ml, W - mr]);
+    const bw = Math.max(1, x(new Date(+data[0].t + step)) - x(data[0].t) - 1);
+    const cx = (p) => x(p.t) + (bars ? bw / 2 : 0);
+    (opts.bands || []).forEach(([a, b, c]) => {
+      const y0 = y(Math.max(a, y.domain()[0])), y1 = y(Math.min(b, y.domain()[1]));
+      if (y0 > y1) svg.append('rect').attr('x', ml).attr('width', W - mr - ml).attr('y', y1).attr('height', y0 - y1).attr('fill', css(c)).attr('opacity', .1);
+    });
+    svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y).attr('y2', y).attr('stroke', css('--chart-grid'));
+    svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 6).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end').text(fa);
+    if (right) svg.append('g').selectAll('text').data([0, 50, 100]).join('text').attr('x', W - mr + 4).attr('y', y2).attr('dy', '.32em').text((v) => v + '%');
+    const every = [3, 6, 12, 24].find((s) => (data.length / s) * 46 <= W - ml - mr) || 24;
+    const xt = x.ticks(d3.utcHour.every(every));
+    svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', Ht - 6).attr('text-anchor', 'middle').text((d) => (d.getUTCHours() === 0 ? fDia(d) : fHH(d)));
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', Ht - mb).attr('y2', Ht - mb).attr('stroke', css('--chart-axis'));
+    opts.series.forEach((s) => {
+      const ys = s.right ? y2 : y, col = css(s.color);
+      if (s.type === 'bar') {
+        svg.append('g').selectAll('rect').data(data).join('rect').attr('x', (p) => x(p.t)).attr('width', bw).attr('rx', 1)
+          .attr('y', (p) => ys(Math.max(0, p[s.key] || 0))).attr('height', (p) => Math.max(0, ys(0) - ys(Math.max(0, p[s.key] || 0))))
+          .attr('fill', (p) => (s.colorOf ? css(s.colorOf(p[s.key] || 0)) : col));
+      } else {
+        svg.append('path').datum(data.filter((p) => p[s.key] != null)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', 2)
+          .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('stroke-dasharray', s.dash ? '4 3' : null)
+          .attr('d', d3.line().x(cx).y((p) => ys(p[s.key])));
+      }
+    });
+    (opts.refs || []).forEach((r) => {
+      if (r.y < y.domain()[0] || r.y > y.domain()[1]) return;
+      svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(r.y)).attr('y2', y(r.y)).attr('stroke', css(r.color || '--chart-axis')).attr('stroke-dasharray', '4 3');
+      svg.append('text').attr('x', W - mr - 4).attr('y', y(r.y) - 4).attr('text-anchor', 'end').text(r.label);
+    });
+    const tp = tip(box), rule = svg.append('line').attr('y1', mt).attr('y2', Ht - mb).attr('stroke', css('--chart-axis')).attr('visibility', 'hidden');
+    const bis = d3.bisector((p) => p.t).center;
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - mr - ml).attr('height', Ht - mb - mt).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const p = data[Math.max(0, Math.min(data.length - 1, bis(data, new Date(+x.invert(mx) - (bars ? step / 2 : 0)))))];
+        rule.attr('x1', cx(p)).attr('x2', cx(p)).attr('visibility', 'visible');
+        const sc = box.clientWidth / W;
+        tp.show(cx(p) * sc, d3.pointer(ev, box)[1], fHora(p.t), opts.series.map((s) => s.name + ': ' + (p[s.key] == null ? '—' : s.fmt(p[s.key]))).concat(opts.extra ? opts.extra(p) : []));
+      })
+      .on('pointerleave', () => { tp.hide(); rule.attr('visibility', 'hidden'); });
+  }
+
+  function tile(k, v, unit, sub, cls) {
+    const d = document.createElement('div'); d.className = 'tile';
+    const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    const b = document.createElement('span'); b.className = 'v' + (cls ? ' ' + cls : ''); b.textContent = v;
+    if (unit) { const u = document.createElement('small'); u.textContent = unit; b.append(u); }
+    d.append(a, b);
+    if (sub) { const c = document.createElement('span'); c.className = 's'; c.textContent = sub; d.append(c); }
+    return d;
+  }
+  const nn = (v, f) => (v == null ? '—' : f(v));
+
+  function desenharResumo() {
+    const r = resumo(janela);
+    el('risk').dataset.n = r.nivel;
+    el('riskLvl').textContent = NOMES[r.nivel];
+    el('riskTxt').textContent = `Nas próximas ${janela} horas, o índice de Angström chega a ${f2(r.pior.ang)} (${fHora(r.pior.t)}): ${FRASE[r.nivel]}`;
+    el('riskSub').textContent = `${r.hrisco} de ${janela} horas com risco alto ou crítico · ${r.h30} horas com umidade abaixo de 30%.`;
+    el('tiles').replaceChildren(
+      tile('Temperatura máxima', nn(r.tmax, f1), '°C', 'mínima ' + nn(r.tmin, f1) + ' °C'),
+      tile('Umidade mínima', nn(r.urmin, f0), '%', 'abaixo de 30% é crítico', r.urmin < 30 ? 'bad' : r.urmin < 40 ? 'warn' : ''),
+      tile('Rajada máxima', nn(r.raj, f0), r.raj == null ? '' : 'km/h', 'vento médio até ' + nn(r.vento, f0) + ' km/h'),
+      tile('Chuva prevista', f1(r.chuva), 'mm', 'probabilidade máx. ' + nn(r.prob, f0) + '%'),
+      tile('Índice UV máximo', nn(r.uv, f1), '', '8 ou mais: muito alto', r.uv >= 8 ? 'bad' : r.uv >= 6 ? 'warn' : ''),
+      tile('Sensação térmica máx.', nn(r.sens, f1), '°C', 'temperatura aparente'),
+    );
+  }
+
+  function desenharHorario() {
+    const rumo = (g) => ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'][Math.round((((g % 360) + 360) % 360) / 45) % 8];
+    hourly('cRisco', { series: [{ key: 'ang', name: 'Índice', color: '--s1', fmt: f2 }], y: [1, 5], fmtAxis: f1,
+      bands: [[-10, 2, '--crit'], [2, 2.5, '--warn'], [4, 20, '--ok']],
+      refs: [{ y: 2, label: 'crítico < 2,0', color: '--crit' }, { y: 2.5, label: 'alto < 2,5' }],
+      extra: (p) => [NOMES[nivel(p.ang)]] });
+    hourly('cTemp', { series: [{ key: 'temp_c', name: 'Temperatura', color: '--s1', fmt: (v) => f1(v) + ' °C' }, { key: 'sensacao_c', name: 'Sensação', color: '--s2', fmt: (v) => f1(v) + ' °C', dash: true }] });
+    hourly('cUr', { series: [{ key: 'umidade_pct', name: 'Umidade', color: '--s1', fmt: (v) => f0(v) + '%' }], y: [20, 100], bands: [[-10, 30, '--crit']], refs: [{ y: 30, label: 'crítico < 30%', color: '--crit' }] });
+    hourly('cVento', { series: [{ key: 'vento_kmh', name: 'Vento médio', color: '--s1', fmt: (v) => f0(v) + ' km/h' }, { key: 'rajada_kmh', name: 'Rajadas', color: '--s3', fmt: (v) => f0(v) + ' km/h' }], y: [0, null],
+      extra: (p) => (p.dir_vento_graus == null ? [] : ['Vindo de ' + rumo(p.dir_vento_graus)]) });
+    hourly('cChuva', { series: [{ key: 'chuva_mm', name: 'Chuva', type: 'bar', color: '--s3', fmt: (v) => f1(v) + ' mm' }, { key: 'prob_chuva_pct', name: 'Probabilidade', color: '--s4', right: true, fmt: (v) => f0(v) + '%' }], y: [0, 1], fmtAxis: f1 });
+    hourly('cUv', { series: [{ key: 'uv', name: 'Índice UV', type: 'bar', color: '--s1', colorOf: (v) => (v >= 8 ? '--crit' : v >= 3 ? '--warn' : '--chart-axis'), fmt: f1 }], y: [0, 11], refs: [{ y: 8, label: 'muito alto ≥ 8' }] });
+  }
+
+  function desenharAvisos() {
+    const box = el('avisos'); box.replaceChildren();
+    if (!D.avisos.length) { box.classList.add('none'); const p = document.createElement('p'); p.textContent = 'Nenhum aviso do INMET ativo ou previsto para Itabaianinha neste momento.'; box.append(p); return; }
+    box.classList.remove('none');
+    D.avisos.forEach((a) => {
+      const h = document.createElement('h3'); h.textContent = `${a.evento} · ${a.severidade || ''}`;
+      const p = document.createElement('p'); p.className = 'muted'; p.textContent = `${a.quando}: de ${a.inicio || '—'} a ${a.fim || '—'}`;
+      const r = document.createElement('p'); r.textContent = a.riscos || '';
+      const i = document.createElement('p'); i.className = 'muted'; i.textContent = a.instrucoes || '';
+      box.append(h, p, r, i);
+    });
+  }
+
+  function desenharTabelas() {
+    const tb = el('tInmet').querySelector('tbody'); tb.replaceChildren();
+    D.inmet.forEach((r) => {
+      const tr = document.createElement('tr');
+      [(r.dia_semana || '').split('-')[0] + ' ' + fDia(parse(r.dia)), r.periodo, r.resumo, r.temp_min_c, r.temp_max_c, r.umidade_min_pct, r.umidade_max_pct, `${r.dir_vento || ''} ${(r.int_vento || '').toLowerCase()}`]
+        .forEach((v, i) => { const td = document.createElement('td'); td.textContent = v == null ? '—' : v; if (i >= 3 && i <= 6) td.className = 'n'; tr.append(td); });
+      tb.append(tr);
+    });
+    const tf = el('tFocos').querySelector('tbody'); tf.replaceChildren();
+    if (!D.focos.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = 'Nenhum foco de calor detectado no raio de 50 km nas últimas 72 horas.'; tr.append(td); tf.append(tr); }
+    D.focos.forEach((f) => {
+      const tr = document.createElement('tr');
+      [fDH(parse(f.data_hora)), f.municipio, f.uf, f1(f.distancia_km) + ' km', f.satelite].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 3) td.className = 'n'; tr.append(td); });
+      tf.append(tr);
+    });
+    if (D.focos.length) {
+      const mais = D.focos.reduce((a, b) => (b.distancia_km < a.distancia_km ? b : a));
+      el('focosResumo').textContent = `${D.focos.length} detecções nas últimas 72 horas num raio de 50 km, em ${new Set(D.focos.map((f) => f.municipio + f.uf)).size} município(s). A mais próxima foi a ${f1(mais.distancia_km)} km do centro, em ${mais.municipio}/${mais.uf}. Um mesmo incêndio pode gerar várias detecções.`;
+    } else el('focosResumo').textContent = 'Nenhum foco de calor detectado num raio de 50 km nas últimas 72 horas.';
+  }
+
+  function desenharSeca() {
+    const c = D.chuva.slice(0, -1), u = c.slice(-30);
+    let dias = 0; for (let i = c.length - 1; i >= 0 && (c[i].chuva_mm || 0) < 1; i--) dias++;
+    const ch = d3.sum(u, (r) => r.chuva_mm || 0), et = d3.sum(u, (r) => r.et0_mm || 0), bal = ch - et;
+    el('seca').replaceChildren(
+      tile('Dias seguidos sem chuva', f0(dias), 'dias', 'menos de 1 mm por dia, até ontem'),
+      tile('Chuva em 30 dias', f1(ch), 'mm', 'soma diária, até ontem'),
+      tile('Evapotranspiração em 30 dias', f0(et), 'mm', 'água perdida para o ar'),
+      tile('Balanço hídrico em 30 dias', (bal > 0 ? '+' : '') + f1(bal), 'mm', 'negativo = déficit de água', bal < 0 ? 'bad' : ''),
+    );
+    const box = el('cChuva60'); box.replaceChildren();
+    const d = D.chuva, W = Math.max(280, box.clientWidth), Ht = 200, mt = 10, mb = 24;
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Ht}`);
+    const y = d3.scaleLinear([0, Math.max(5, d3.max(d, (r) => r.chuva_mm || 0))], [Ht - mb, mt]).nice(4), yt = y.ticks(4);
+    const ml = 30, mr = 6, x = d3.scaleBand(d.map((r) => r.dia), [ml, W - mr]).padding(.2);
+    svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y).attr('y2', y).attr('stroke', css('--chart-grid'));
+    svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 6).attr('y', y).attr('dy', '.32em').attr('text-anchor', 'end').text(f0);
+    const every = Math.ceil(d.length * 44 / (W - ml - mr));
+    svg.append('g').selectAll('text').data(d.filter((r, i) => (d.length - 1 - i) % every === 0)).join('text').attr('x', (r) => x(r.dia) + x.bandwidth() / 2).attr('y', Ht - 6).attr('text-anchor', 'middle').text((r) => fDia(parse(r.dia)));
+    const last = d[d.length - 1].dia;
+    svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r) => x(r.dia)).attr('width', x.bandwidth()).attr('rx', 1)
+      .attr('y', (r) => y(r.chuva_mm || 0)).attr('height', (r) => y(0) - y(r.chuva_mm || 0)).attr('fill', (r) => css(r.dia === last ? '--chart-axis' : '--s3'));
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', Ht - mb).attr('y2', Ht - mb).attr('stroke', css('--chart-axis'));
+    const tp = tip(box);
+    svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - mr - ml).attr('height', Ht - mb - mt).attr('fill', 'transparent')
+      .on('pointermove', (ev) => { const [mx] = d3.pointer(ev); const r = d[Math.max(0, Math.min(d.length - 1, Math.floor((mx - ml) / x.step())))];
+        const sc = box.clientWidth / W; tp.show((x(r.dia) + x.bandwidth() / 2) * sc, d3.pointer(ev, box)[1], fDia(parse(r.dia)), ['Chuva: ' + f1(r.chuva_mm || 0) + ' mm', 'Evapotranspiração: ' + f1(r.et0_mm || 0) + ' mm']); })
+      .on('pointerleave', () => tp.hide());
+  }
+
+  function desenharMapa() {
+    const box = el('cMapa'); box.replaceChildren();
+    const LAT = -11.2733, LON = -37.7906, R = 56, ITA = '2803005';
+    const W = Math.max(280, box.clientWidth), Ht = Math.round(Math.min(560, Math.max(320, W * .7)));
+    const k = Math.min(W, Ht) / 2 / R, cosL = Math.cos(LAT * Math.PI / 180);
+    const P = (lon, lat) => [W / 2 + (lon - LON) * 111.32 * cosL * k, Ht / 2 - (lat - LAT) * 110.57 * k];
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Ht}`);
+    svg.append('defs').append('clipPath').attr('id', 'clipMapa').append('rect').attr('width', W).attr('height', Ht);
+    const g = svg.append('g').attr('clip-path', 'url(#clipMapa)');
+    const tp = tip(box), sc = () => box.clientWidth / W;
+    g.append('g').selectAll('path').data(D.municipios).join('path')
+      .attr('d', (r) => 'M' + String(r.contorno).split(';').map((c) => P(...c.split(',').map(Number)).map((v) => v.toFixed(1)).join(',')).join('L') + 'Z')
+      .attr('fill', (r) => css('--ink')).attr('fill-opacity', (r) => (String(r.codigo) === ITA ? .16 : r.uf === 'SE' ? .05 : .015))
+      .attr('stroke', css('--chart-axis')).attr('stroke-width', (r) => (String(r.codigo) === ITA ? 1.6 : .7))
+      .on('pointermove', (ev, r) => { const [x, y] = d3.pointer(ev, box); tp.show(x, y, r.nome, [r.uf === 'SE' ? 'Sergipe' : 'Bahia']); })
+      .on('pointerleave', () => tp.hide());
+    [10, 25, 50].forEach((r) => {
+      g.append('circle').attr('cx', W / 2).attr('cy', Ht / 2).attr('r', r * k).attr('fill', 'none').attr('stroke', css('--muted')).attr('stroke-dasharray', '4 3').attr('pointer-events', 'none');
+      g.append('text').attr('x', W / 2 + 4).attr('y', Ht / 2 - r * k - 4).text(r + ' km');
+    });
+    const caixas = [], vistos = new Set();
+    D.municipios.filter((r) => !vistos.has(r.codigo) && vistos.add(r.codigo)).map((r) => ({ r, p: P(r.lon_centro, r.lat_centro) }))
+      .filter(({ p }) => p[0] > 20 && p[0] < W - 20 && p[1] > 14 && p[1] < Ht - 10)
+      .sort((a, b) => (String(b.r.codigo) === ITA) - (String(a.r.codigo) === ITA) || Math.hypot(a.p[0] - W / 2, a.p[1] - Ht / 2) - Math.hypot(b.p[0] - W / 2, b.p[1] - Ht / 2))
+      .forEach(({ r, p }) => {
+        const ita = String(r.codigo) === ITA;
+        const t = g.append('text').attr('x', p[0]).attr('y', p[1]).attr('text-anchor', 'middle').attr('pointer-events', 'none')
+          .style('fill', css('--ink')).style('opacity', ita ? 1 : .65).style('font-weight', ita ? 600 : 400).style('font-size', ita ? '12px' : '10px')
+          .style('paint-order', 'stroke').style('stroke', css('--panel')).style('stroke-width', '3px').text(r.nome);
+        const bb = t.node().getBBox();
+        if (caixas.some((c) => bb.x < c.x + c.width + 4 && c.x < bb.x + bb.width + 4 && bb.y < c.y + c.height && c.y < bb.y + bb.height)) t.remove(); else caixas.push(bb);
+      });
+    const agora = Date.now();
+    const idade = (f) => (agora - new Date(String(f.data_hora).slice(0, 16) + ':00-03:00')) / 3.6e6;
+    g.append('g').selectAll('circle').data([...D.focos].sort((a, b) => idade(b) - idade(a))).join('circle')
+      .attr('cx', (f) => P(f.lon, f.lat)[0]).attr('cy', (f) => P(f.lon, f.lat)[1]).attr('r', 5.5)
+      .attr('fill', (f) => css(idade(f) <= 24 ? '--crit' : idade(f) <= 48 ? '--warn' : '--chart-axis')).attr('stroke', css('--panel')).attr('stroke-width', 1.2)
+      .on('pointerenter', (ev, f) => { const [x, y] = P(f.lon, f.lat); tp.show(x * sc(), y * sc(), fDH(parse(f.data_hora)), [f.municipio + ' / ' + f.uf, f1(f.distancia_km) + ' km do centro de Itabaianinha', 'Satélite ' + f.satelite]); })
+      .on('pointerleave', () => tp.hide());
+    g.append('circle').attr('cx', W / 2).attr('cy', Ht / 2).attr('r', 3).attr('fill', css('--ink'));
+    const n = svg.append('g').attr('transform', `translate(${W - 20},22)`);
+    n.append('path').attr('d', 'M0,-12 L6,6 L0,2 L-6,6 Z').attr('fill', css('--ink'));
+    n.append('text').attr('y', 18).attr('text-anchor', 'middle').text('N');
+    const kmBar = W < 420 ? 10 : 20;
+    svg.append('path').attr('d', `M12,${Ht - 18} V${Ht - 14} H${12 + kmBar * k} V${Ht - 18}`).attr('fill', 'none').attr('stroke', css('--ink')).attr('stroke-width', 1.5);
+    svg.append('text').attr('x', 12).attr('y', Ht - 22).text(kmBar + ' km');
+  }
+
+  function tudo() {
+    desenharResumo(); desenharHorario(); desenharAvisos(); desenharTabelas(); desenharSeca(); desenharMapa();
+  }
+  document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+    janela = Number(b.dataset.j);
+    document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    desenharResumo(); desenharHorario();
+  }));
+  tudo();
+  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { desenharHorario(); desenharSeca(); desenharMapa(); }, 200); });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', tudo);
+  new MutationObserver(tudo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+name: Atualizar painel meteorológico
+
+on:
+  schedule:
+    # Horários em UTC. Sergipe = UTC-3, então 9h e 21h UTC = 6h e 18h locais.
+    - cron: "14 0,3,6,12,15,18 * * *"   # só atualiza o painel
+    - cron: "14 9,21 * * *"             # atualiza e envia o e-mail
+  workflow_dispatch:
+    inputs:
+      enviar_email:
+        description: "Enviar o boletim por e-mail nesta execução"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: painel
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Maceio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Coletar dados (Open-Meteo, MET Norway, INMET, INPE)
+        # Uma fonte que falhar não derruba o resto: fica valendo o último arquivo salvo em dados/.
+        run: python3 scripts/coletar.py dados
+
+      - name: Gerar boletim em PDF
+        run: python3 scripts/relatorio.py dados
+
+      - name: Gerar dados da página
+        run: |
+          python3 scripts/pagina_dados.py dados
+          cp dados/dados.js docs/dados.js
+          cp dados/relatorio.pdf docs/relatorio.pdf
+
+      - name: Enviar e-mail (6h e 18h)
+        if: github.event.schedule == '14 9,21 * * *' || inputs.enviar_email
+        env:
+          PAINEL_URL: ${{ vars.PAINEL_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_PARA: ${{ secrets.EMAIL_PARA }}
+        run: |
+          python3 scripts/email_boletim.py dados
+          python3 scripts/enviar_email.py dados
+
+      - name: Publicar (commit dos dados e da página)
+        run: |
+          git config user.name "painel-itabaianinha[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/*.json docs/
+          git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
+          git commit -m "Atualização automática $(date '+%d/%m/%Y %H:%M')"
+          git push
