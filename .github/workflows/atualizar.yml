@@ -26,9 +26,9 @@ jobs:
     env:
       TZ: America/Maceio
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -69,4 +69,4 @@ jobs:
           git add dados/*.json docs/
           git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
           git commit -m "Atualização automática $(date '+%d/%m/%Y %H:%M')"
-          git push
+          git pull --rebase -q origin main && git push
