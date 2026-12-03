@@ -2,7 +2,7 @@ name: Atualizar painel meteorológico
 
 on:
   schedule:
-    # Horários em UTC. Sergipe = UTC-3, então 9h e 21h UTC = 6h e 18h locais.
+    # Horários em UTC. Sergipe = UTC-3, então 9h e 21h UTC = 6h e 18h no horário local.
     - cron: "14 0,3,6,12,15,18 * * *"   # só atualiza o painel
     - cron: "14 9,21 * * *"             # atualiza e envia o e-mail
   workflow_dispatch:
