@@ -47,6 +47,11 @@
   --tip-bg: #202a24; color-scheme: dark;
 }
 * { box-sizing: border-box; }
+.inst { background: #003398; }
+.inst-in { max-width: 1080px; margin: 0 auto; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); }
+.inst img { display: block; height: clamp(56px, 9vw, 84px); width: auto; max-width: 100%; }
+.inst .brasao { flex: none; }
+.inst .sema { min-width: 0; flex: 0 1 auto; object-fit: contain; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; text-wrap: balance; }
@@ -103,6 +108,16 @@ td.n, th.n { text-align: right; }
 footer { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
 .map { min-height: 300px; }
 .span { grid-column: 1 / -1; }
+.mapgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.mapa { position: relative; }
+.mapa svg { display: block; width: 100%; height: auto; }
+.mapa .rot { font: 600 11px var(--body); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+.mapa .rot.ita { font-size: 12px; font-weight: 700; }
+.classes { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.classes span { display: inline-flex; align-items: center; gap: 4px; }
+.classes i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid rgb(0 0 0 / .08); }
+.mapcap { font-size: .8rem; color: var(--muted); }
+.mapcap b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .nav { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: -12px; }
 .nav a { font: 600 .95rem var(--display); letter-spacing: .03em; color: var(--accent); text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 12px; }
 .nav a:hover { border-color: var(--accent); }
@@ -114,10 +129,16 @@ td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); f
 .method b { color: var(--ink); }
 </style>
 
+<div class="inst" role="banner">
+  <div class="inst-in">
+    <img class="brasao" src="img/brasao-itabaianinha.png" alt="Brasão do município de Itabaianinha (SE)" width="166" height="180">
+    <img class="sema" src="img/logo-sema.jpg" alt="Secretaria Municipal de Meio Ambiente" width="664" height="180">
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div class="t">
-      <span class="eyebrow">Secretaria Municipal de Meio Ambiente · Itabaianinha (SE)</span>
+      <span class="eyebrow">Itabaianinha (SE) · Painel meteorológico da SEMA</span>
       <h1>Tempo e risco de queimadas</h1>
       <p class="muted" id="atualizado">Carregando dados…</p>
     </div>
@@ -128,7 +149,7 @@ td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); f
   </header>
 
   <nav class="nav" aria-label="Seções do painel">
-    <a href="#horario">Hora a hora</a><a href="#focos">Focos de calor</a><a href="#ar">Qualidade do ar</a><a href="#seca">Seca</a><a href="#agro">Agrometeorologia</a><a href="#inmet">Previsão do INMET</a>
+    <a href="#horario">Hora a hora</a><a href="#mapas">Mapas de Sergipe</a><a href="#focos">Focos de calor</a><a href="#ar">Qualidade do ar</a><a href="#seca">Seca</a><a href="#agro">Agrometeorologia</a><a href="#inmet">Previsão do INMET</a>
   </nav>
 
   <div class="risk" id="risk" data-n="4">
@@ -160,6 +181,12 @@ td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); f
       <div class="card"><h3>Chuva prevista (mm por hora)</h3><div class="legend"><span><i class="sw" style="background:var(--s3);height:10px;width:10px"></i>Chuva (mm)</span><span><i class="sw" style="background:var(--s4)"></i>Probabilidade (%, eixo à direita)</span></div><div class="chart" id="cChuva"></div></div>
       <div class="card"><h3>Índice ultravioleta</h3><p class="muted">0–2 baixo · 3–5 moderado · 6–7 alto · 8–10 muito alto · 11+ extremo.</p><div class="chart" id="cUv"></div></div>
     </div>
+  </section>
+
+  <section id="mapas">
+    <h2>Mapas de Sergipe</h2>
+    <p class="muted analise" id="mapSub">—</p>
+    <div class="mapgrid" id="mapGrid"></div>
   </section>
 
   <section id="focos">
@@ -243,6 +270,7 @@ td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); f
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="sergipe.js"></script>
 <script src="dados.js"></script>
 <script>
 (function () {
@@ -878,16 +906,122 @@ td.bad { color: var(--crit); font-weight: 600; } td.warn { color: var(--warn); f
   }
   el('agToggle').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { agBase = b.dataset.b; desenharAgro(); }));
 
+  // ---------- Mapas de Sergipe (grade do Open-Meteo, limites do IBGE) ----------
+  const SE = window.SERGIPE || null, G = D.grade || null, COD_ITA = '2803005', COD_AJU = '2800308';
+  const faixas = (th, fmt, u) => [`< ${fmt(th[0])}`, ...th.slice(1).map((v, i) => `${fmt(th[i])}–${fmt(v)}`), `≥ ${fmt(th[th.length - 1])}`].map((l) => l + (u ? ' ' + u : ''));
+  const MAPAS = [
+    { id: 'chuva24', titulo: () => 'Chuva acumulada nas próximas 24 h', campo: () => 'chuva24', u: 'mm', th: [1, 5, 10, 20, 40, 60, 100], cores: () => d3.schemeBlues[9].slice(1), fmt: f0, fv: (v) => f1(v) + ' mm' },
+    { id: 'chuva48', titulo: () => 'Chuva acumulada nas próximas 48 h', campo: () => 'chuva48', u: 'mm', th: [1, 5, 10, 20, 40, 60, 100], cores: () => d3.schemeBlues[9].slice(1), fmt: f0, fv: (v) => f1(v) + ' mm' },
+    { id: 'tmax', titulo: () => `Temperatura máxima nas próximas ${janela} h`, campo: () => 'tmax' + janela, u: '°C', th: [24, 26, 28, 30, 32, 34, 36], cores: () => d3.schemeYlOrRd[9].slice(1), fmt: f0, fv: (v) => f1(v) + ' °C' },
+    { id: 'nuvens', titulo: () => `Cobertura de nuvens média nas próximas ${janela} h`, campo: () => 'nuvens' + janela, u: '%', th: [10, 25, 40, 55, 70, 85], cores: () => d3.schemeGreys[9].slice(1, 8), fmt: f0, fv: (v) => f0(v) + '% do céu' },
+    { id: 'urmin', titulo: () => `Umidade relativa mínima nas próximas ${janela} h`, campo: () => 'urmin' + janela, u: '%', th: [20, 30, 40, 50, 60, 70, 80], cores: () => d3.schemeRdYlBu[8], fmt: f0, fv: (v) => f0(v) + '%' },
+    { id: 'risco', titulo: () => `Risco de fogo nas próximas ${janela} h (pior hora)`, campo: () => 'ang' + janela, th: [2, 2.5, 4], cores: () => ['--crit', '--high', '--warn', '--ok'].map(css),
+      rotulos: ['Crítico (< 2,0)', 'Alto (2,0–2,5)', 'Moderado (2,5–4,0)', 'Baixo (≥ 4,0)'], fr: (v) => 'Angström ' + f2(v), fv: (v) => `Angström ${f2(v)} · risco ${v < 2 ? 'crítico' : v < 2.5 ? 'alto' : v < 4 ? 'moderado' : 'baixo'}` },
+  ];
+  const dentro = (pt, ring) => {
+    let c = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const noPoligono = (pt, rings) => rings.reduce((c, r) => (dentro(pt, r) ? !c : c), false);
+  const MUN = SE ? SE.mun.map((m) => {
+    const maior = m.r.reduce((a, b) => (Math.abs(d3.polygonArea(b)) > Math.abs(d3.polygonArea(a)) ? b : a));
+    const ext = m.r.map((r) => d3.extent(r, (p) => p[0]).concat(d3.extent(r, (p) => p[1])));
+    return { ...m, centro: d3.polygonCentroid(maior), bb: [d3.min(ext, (e) => e[0]), d3.max(ext, (e) => e[1]), d3.min(ext, (e) => e[2]), d3.max(ext, (e) => e[3])] };
+  }) : [];
+  const munEm = (pt) => MUN.find((m) => pt[0] >= m.bb[0] && pt[0] <= m.bb[1] && pt[1] >= m.bb[2] && pt[1] <= m.bb[3] && noPoligono(pt, m.r));
+  // Preenche lacunas da grade com a média dos vizinhos válidos
+  const gradeCheia = (v) => {
+    const out = v.slice(), n = G.nlon, m = G.nlat, media = d3.mean(v.filter((x) => x != null));
+    for (let k = 0; k < out.length; k++) if (out[k] == null) {
+      const i = k % n, j = Math.floor(k / n), viz = [];
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < n && jj < m && v[jj * n + ii] != null) viz.push(v[jj * n + ii]); }
+      out[k] = viz.length ? d3.mean(viz) : media;
+    }
+    return out;
+  };
+  const amostra = (v, lon, lat) => {
+    const fx = Math.max(0, Math.min(G.nlon - 1.0001, (lon - G.lon0) / G.passo)), fy = Math.max(0, Math.min(G.nlat - 1.0001, (lat - G.lat0) / G.passo));
+    const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, q = (ii, jj) => v[jj * G.nlon + ii];
+    return (1 - a) * (1 - b) * q(i, j) + a * (1 - b) * q(i + 1, j) + (1 - a) * b * q(i, j + 1) + a * b * q(i + 1, j + 1);
+  };
+  const DENTRO_UF = G && SE ? d3.range(G.nlon * G.nlat).filter((k) => noPoligono([G.lon0 + (k % G.nlon) * G.passo, G.lat0 + Math.floor(k / G.nlon) * G.passo], SE.uf)) : [];
+
+  function desenharMapas() {
+    const grid = el('mapGrid'); grid.replaceChildren();
+    if (!SE || !G || !G.campos) {
+      el('mapSub').textContent = 'Os mapas do estado aparecem a partir da próxima atualização dos dados.'; return;
+    }
+    el('mapSub').textContent = `Previsão do Open-Meteo para uma grade de pontos a cada 0,15° (cerca de 16 km) cobrindo todo o estado, a partir de ${fHora(parse(G.inicio))}. Entre os pontos os valores são interpolados, e cada cor representa uma faixa de valores. Itabaianinha aparece com contorno escuro. Passe o cursor sobre o mapa para ver o município e o valor estimado. Os mapas de temperatura, nuvens, umidade e risco seguem a escolha de 24 h ou 48 h do topo da página.`;
+    const ufGeo = { type: 'MultiPolygon', coordinates: SE.uf.map((r) => [r]) };
+    const K = 5, nx = (G.nlon - 1) * K + 1, ny = (G.nlat - 1) * K + 1, pf = G.passo / K;
+    MAPAS.forEach((mp, idx) => {
+      const bruto = G.campos[mp.campo()];
+      const card = document.createElement('div'); card.className = 'card';
+      const h3 = document.createElement('h3'); h3.textContent = mp.titulo();
+      const box = document.createElement('div'); box.className = 'mapa';
+      const leg = document.createElement('div'); leg.className = 'classes';
+      const cap = document.createElement('p'); cap.className = 'mapcap';
+      card.append(h3, box, leg, cap); grid.append(card);
+      if (!bruto || bruto.every((v) => v == null)) { cap.textContent = 'Sem dados nesta atualização.'; return; }
+      const v = gradeCheia(bruto), cores = mp.cores();
+      const W = Math.max(260, box.clientWidth), Hm = Math.round(W * 1.08);
+      const proj = d3.geoIdentity().reflectY(true).fitExtent([[6, 6], [W - 6, Hm - 6]], ufGeo), path = d3.geoPath(proj);
+      const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${Hm}`).attr('role', 'img').attr('aria-label', mp.titulo() + ' em Sergipe');
+      const clipId = 'clip-' + mp.id + '-' + idx;
+      svg.append('clipPath').attr('id', clipId).append('path').attr('d', path(ufGeo));
+      // Grade refinada por interpolação bilinear, depois isofaixas
+      const fina = new Float64Array(nx * ny);
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) fina[y * nx + x] = amostra(v, G.lon0 + x * pf, G.lat0 + y * pf);
+      const lo = Math.min(d3.min(fina), mp.th[0]) - 1;
+      const cont = d3.contours().size([nx, ny]).thresholds([lo, ...mp.th])(fina);
+      const toGeo = (c) => ({ type: 'MultiPolygon', coordinates: c.coordinates.map((poly) => poly.map((ring) => ring.map(([x, y]) => [G.lon0 + (x - 0.5) * pf, G.lat0 + (y - 0.5) * pf]))) });
+      const g = svg.append('g').attr('clip-path', `url(#${clipId})`);
+      cont.forEach((c, i) => g.append('path').attr('d', path(toGeo(c))).attr('fill', cores[i]));
+      svg.append('g').selectAll('path').data(MUN.filter((m) => m.c !== COD_ITA)).join('path')
+        .attr('d', (m) => path({ type: 'MultiPolygon', coordinates: m.r.map((r) => [r]) })).attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-opacity', .55).attr('stroke-width', .6);
+      svg.append('path').attr('d', path(ufGeo)).attr('fill', 'none').attr('stroke', css('--ink')).attr('stroke-width', 1);
+      const ita = MUN.find((m) => m.c === COD_ITA), aju = MUN.find((m) => m.c === COD_AJU);
+      if (ita) {
+        const d = path({ type: 'MultiPolygon', coordinates: ita.r.map((r) => [r]) });
+        svg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-width', 4.5).attr('stroke-linejoin', 'round');
+        svg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', '#111111').attr('stroke-width', 2.2).attr('stroke-linejoin', 'round');
+        const [x, y] = proj(ita.centro);
+        svg.append('text').attr('class', 'rot ita').attr('x', x + 26).attr('y', y + 4).text('Itabaianinha');
+      }
+      if (aju) { const [x, y] = proj(aju.centro); svg.append('circle').attr('cx', x).attr('cy', y).attr('r', 2.5).attr('fill', css('--ink')); svg.append('text').attr('class', 'rot').attr('x', x + 5).attr('y', y - 5).text('Aracaju'); }
+      // Legenda de classes
+      (mp.rotulos || faixas(mp.th, mp.fmt, mp.u)).forEach((l, i) => { const s = document.createElement('span'), sw = document.createElement('i'); sw.style.background = cores[i]; s.append(sw, l); leg.append(s); });
+      // Resumo: Itabaianinha e extremos no estado
+      const noEst = DENTRO_UF.map((k) => bruto[k]).filter((x) => x != null), vi = ita ? amostra(v, ita.centro[0], ita.centro[1]) : null;
+      cap.innerHTML = '';
+      const bI = document.createElement('b'); bI.textContent = vi == null ? '—' : mp.fv(vi);
+      const bE = document.createElement('b'); const fr = mp.fr || mp.fv; bE.textContent = noEst.length ? `${fr(d3.min(noEst))} a ${fr(d3.max(noEst)).replace(/^Angström /, '')}` : '—';
+      cap.append('Itabaianinha: ', bI, document.createElement('br'), 'No estado: ', bE);
+      // Dica com município e valor
+      const tp = tip(box), escala = () => box.clientWidth / W;
+      svg.on('pointermove', (ev) => {
+        const [mx, my] = d3.pointer(ev), ll = proj.invert([mx, my]);
+        if (!ll || !noPoligono(ll, SE.uf)) { tp.hide(); return; }
+        const m = munEm(ll);
+        tp.show(mx * escala(), my * escala(), m ? m.n : 'Sergipe', [mp.fv(amostra(v, ll[0], ll[1]))]);
+      }).on('pointerleave', () => tp.hide());
+    });
+  }
+
   function tudo() {
-    desenharResumo(); desenharHorario(); desenharAvisos(); desenharTabelas(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro();
+    desenharResumo(); desenharHorario(); desenharMapas(); desenharAvisos(); desenharTabelas(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro();
   }
   document.querySelectorAll('header .toggle button').forEach((b) => b.addEventListener('click', () => {
     janela = Number(b.dataset.j);
     document.querySelectorAll('header .toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    desenharResumo(); desenharHorario();
+    desenharResumo(); desenharHorario(); desenharMapas();
   }));
   tudo();
-  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { desenharHorario(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro(); }, 200); });
+  let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { desenharHorario(); desenharMapas(); desenharSeca(); desenharMapa(); desenharAr(); desenharAgro(); }, 200); });
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', tudo);
   new MutationObserver(tudo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();

@@ -111,6 +111,41 @@ def _():
         raise RuntimeError('qualidade do ar: previsão incompleta')
     save('qualidade_ar.json', rows)
 
+@fonte('mapas-sergipe')
+def _():
+    # Grade regular de 0,15° cobrindo todo o estado (Open-Meteo, vários pontos numa só requisição).
+    # Para cada ponto: chuva acumulada, temperatura máxima, nuvens médias, umidade mínima e índice de Angström
+    # mínimo nas próximas 24 h e 48 h, contadas a partir da hora atual.
+    LON0, LAT0, PASSO, NLON, NLAT = -38.35, -11.65, 0.15, 15, 16
+    pts = [(round(LAT0 + j * PASSO, 3), round(LON0 + i * PASSO, 3)) for j in range(NLAT) for i in range(NLON)]
+    hv = 'temperature_2m,relative_humidity_2m,precipitation,cloud_cover'
+    url = ('https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&hourly=%s&forecast_hours=48&timezone=America%%2FMaceio'
+           % (','.join(str(p[0]) for p in pts), ','.join(str(p[1]) for p in pts), hv))
+    res = json.loads(get(url, tries=3))
+    if isinstance(res, dict):
+        res = [res]
+    if len(res) != len(pts):
+        raise RuntimeError(f'mapas: {len(res)} pontos de {len(pts)}')
+    campos = {k: [] for k in ('chuva24', 'chuva48', 'tmax24', 'tmax48', 'nuvens24', 'nuvens48', 'urmin24', 'urmin48', 'ang24', 'ang48')}
+    inicio = res[0]['hourly']['time'][0]
+    for r in res:
+        h = r['hourly']
+        t, u, p, c = h['temperature_2m'], h['relative_humidity_2m'], h['precipitation'], h['cloud_cover']
+        for n in (24, 48):
+            ok = lambda xs: [x for x in xs[:n] if x is not None]
+            tt, uu, pp, cc = ok(t), ok(u), ok(p), ok(c)
+            ang = [uh / 20 + (27 - th) / 10 for th, uh in zip(t[:n], u[:n]) if th is not None and uh is not None]
+            campos[f'chuva{n}'].append(round(sum(pp), 1) if pp else None)
+            campos[f'tmax{n}'].append(round(max(tt), 1) if tt else None)
+            campos[f'nuvens{n}'].append(round(sum(cc) / len(cc)) if cc else None)
+            campos[f'urmin{n}'].append(round(min(uu)) if uu else None)
+            campos[f'ang{n}'].append(round(min(ang), 2) if ang else None)
+    grade = {'gerado_em': agora.strftime('%Y-%m-%dT%H:%M'), 'inicio': inicio, 'fonte': 'Open-Meteo',
+             'lon0': LON0, 'lat0': LAT0, 'passo': PASSO, 'nlon': NLON, 'nlat': NLAT, 'campos': campos}
+    with open(os.path.join(OUT, 'mapa_grade.json'), 'w', encoding='utf-8') as f:
+        json.dump(grade, f, ensure_ascii=False, separators=(',', ':'))
+    print('mapa_grade.json', len(pts), 'pontos')
+
 @fonte('inmet-previsao')
 def _():
     p = json.loads(get('https://apiprevmet3.inmet.gov.br/previsao/' + IBGE))[IBGE]
